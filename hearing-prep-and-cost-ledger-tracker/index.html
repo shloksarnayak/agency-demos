@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Hearing-prep &amp; cost ledger tracker template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .hpc-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .hpc-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .hpc-tab.active { background: var(--ink); color: var(--surface); }
+  .hpc-view { display: none; }
+  .hpc-view.active { display: block; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .ledger-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: end; margin-top: 0.6rem; }
+  .ledger-form .field { flex: 1; min-width: 120px; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.attention { color: var(--warn); background: var(--warn-bg); }
+  .badge.overdue { color: var(--hot); background: var(--hot-bg); }
+  .badge.done { color: var(--good); background: var(--good-bg); }
+  .matter-flag { font-size: 0.84rem; color: var(--hot); margin-top: 0.4rem; font-weight: 650; }
+  .checklist { margin-top: 0.8rem; }
+  .check-row { display: flex; align-items: baseline; gap: 0.55rem; padding: 0.22rem 0; font-size: 0.9rem; }
+  .check-row input { margin-top: 0.15rem; }
+  .check-row.done-item label { color: var(--muted); text-decoration: line-through; }
+  .check-row label { cursor: pointer; }
+  .ledger-wrap { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--rule-soft); }
+  table.ledger { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 0.5rem; }
+  table.ledger th, table.ledger td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule-soft); }
+  table.ledger th { color: var(--muted); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; }
+  table.ledger td.amt, table.ledger th.amt { text-align: right; }
+  .ledger-totals { margin-top: 0.5rem; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.15rem; align-items: flex-end; }
+  .ledger-totals .balance { font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 520px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .check-readonly { font-size: 0.9rem; padding: 0.22rem 0; display: flex; gap: 0.5rem; align-items: baseline; }
+  .check-readonly .mark { font-weight: 700; }
+  .check-readonly.done .mark { color: var(--good); }
+  .check-readonly.pending .mark { color: var(--warn); }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Hearing-prep &amp; cost ledger tracker</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">A hearing bundle is still not ready the day before the hearing, and a lump-sum invoice arrives with no itemised breakdown</h1>
+  <p class="fx-lede">Many litigation firms track procedural deadlines and matter costs by memory, email and a fee-earner's own notes. When a hearing bundle or an amended pleading is still not ready the day before it is due, nobody sees it coming until the hearing itself is adjourned. When a client asks what has been spent, the answer is often a single lump figure, not an itemised list they can check. This page shows one small, working tool that fixes both halves of that gap: every matter gets its next hearing date with a done/not-done checklist for what must be filed or bundled before it, visible days in advance, and a live itemised fee and disbursement ledger that updates as costs are incurred, so what is owed and why is visible at any time, not just after the fact.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real firm, the team view reads from whatever already tracks matters (a case-management system, a spreadsheet, or a fee-earner's own diary), and the reference code on the client view is whatever the firm already gives out at the start of a matter.</p></div>
+
+  <div class="hpc-tabs">
+    <button class="hpc-tab active" data-view="team" type="button">Team view</button>
+    <button class="hpc-tab" data-view="client" type="button">Client status check</button>
+  </div>
+
+  <section class="hpc-view active" id="view-team">
+    <h2 class="fx-h2" style="margin-top:0;">Log a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field span2"><label for="f-client">Client name</label><input type="text" id="f-client" placeholder="e.g. Sample Client A"></div>
+      <div class="field span2"><label for="f-matter">Matter description</label><input type="text" id="f-matter" placeholder="e.g. Possession proceedings, defended claim"></div>
+      <div class="field span2"><label for="f-hearing">Next hearing date</label><input type="date" id="f-hearing"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add to queue</button></div>
+    </form>
+    <p class="matter-meta" style="margin-top:0.6rem;">A real deployment shows this same queue to every fee-earner who needs it, on one shared screen, instead of one person's diary.</p>
+
+    <h2 class="fx-h2" style="margin-top:1.6rem;">Open matters, nearest unresolved hearing first</h2>
+    <div id="queue-root"></div>
+    <div style="margin-top:1.1rem;"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="hpc-view" id="view-client">
+    <h2 class="fx-h2" style="margin-top:0;">Check a matter</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Matter reference number</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. HPC-1001">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check matter</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try HPC-1001, HPC-1002, HPC-1003 or HPC-1004 from the team view's sample queue.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The reference code is whatever the firm already hands out.</b> A real build reads from an existing matter number instead of inventing a new one for the client to remember.</div>
+      <div class="lim"><b>Checklist items here are generic.</b> A real build uses this firm's own standard pre-hearing steps, or pulls the task list straight out of its case-management system, instead of five fixed labels.</div>
+      <div class="lim"><b>The ledger here is typed in by hand.</b> A real build pulls disbursements and fee postings straight from the firm's existing billing or accounts system as they are recorded, instead of a fee-earner re-entering them.</div>
+      <div class="lim"><b>See it built for a real business:</b> <a href="examples/allerton-gladstone/">Allerton &amp; Gladstone Solicitors</a>.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional matter and cost data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "hpc_template_generic_v1";
+  var REF_PREFIX = "HPC-";
+  var ATTENTION_WINDOW_DAYS = 10;
+
+  var DEFAULT_CHECKLIST = [
+    { key: "particulars_drafted", label: "Amended particulars / pleading drafted" },
+    { key: "particulars_served", label: "Amended particulars / pleading served" },
+    { key: "bundle_compiled", label: "Hearing bundle compiled" },
+    { key: "bundle_filed", label: "Hearing bundle filed with court" },
+    { key: "counsel_briefed", label: "Counsel briefed for hearing" }
+  ];
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return ts == null ? "" : new Date(ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function fmtMoney(n) { return "£" + (Math.round(n * 100) / 100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function daysUntil(ts) { return (ts - Date.now()) / 86400000; }
+
+  function freshChecklist(doneKeys) {
+    doneKeys = doneKeys || [];
+    return DEFAULT_CHECKLIST.map(function (c) { return { key: c.key, label: c.label, done: doneKeys.indexOf(c.key) !== -1 }; });
+  }
+
+  function defaultData() {
+    return {
+      seq: 1004,
+      matters: [
+        {
+          id: REF_PREFIX + "1001", ref: REF_PREFIX + "1001", client: "Sample Client A",
+          matter: "Possession proceedings, defended claim", hearingAt: daysFromNow(24), complete: false,
+          checklist: freshChecklist(["particulars_drafted", "particulars_served", "bundle_compiled"]),
+          ledger: [
+            { date: daysFromNow(-30), category: "Court fee", description: "Claim issue fee", amount: 325 },
+            { date: daysFromNow(-10), category: "Professional fee", description: "Case preparation, 3.2 hours", amount: 640 }
+          ],
+          paidToDate: 500
+        },
+        {
+          id: REF_PREFIX + "1002", ref: REF_PREFIX + "1002", client: "Sample Client B",
+          matter: "Breach of contract claim, County Court track", hearingAt: daysFromNow(6), complete: false,
+          checklist: freshChecklist(["particulars_drafted", "particulars_served"]),
+          ledger: [
+            { date: daysFromNow(-45), category: "Court fee", description: "Claim issue fee", amount: 455 },
+            { date: daysFromNow(-20), category: "Barrister fee", description: "Advocacy, case management hearing", amount: 750 },
+            { date: daysFromNow(-4), category: "Disbursement", description: "Process server, defendant re-service", amount: 90 }
+          ],
+          paidToDate: 900
+        },
+        {
+          id: REF_PREFIX + "1003", ref: REF_PREFIX + "1003", client: "Sample Client C (illustrative, Ombudsman-decision pattern)",
+          matter: "Possession proceedings, amended claim", hearingAt: daysFromNow(2), complete: false,
+          checklist: freshChecklist(["particulars_drafted", "particulars_served"]),
+          ledger: [
+            { date: daysFromNow(-60), category: "Court fee", description: "Claim issue fee", amount: 325 },
+            { date: daysFromNow(-15), category: "Court fee", description: "Application to amend, fee", amount: 275 },
+            { date: daysFromNow(-6), category: "Barrister fee", description: "Advocacy, first hearing", amount: 950 }
+          ],
+          paidToDate: 600
+        },
+        {
+          id: REF_PREFIX + "1004", ref: REF_PREFIX + "1004", client: "Sample Client D",
+          matter: "Debt recovery claim, small claims track", hearingAt: daysFromNow(-18), complete: true,
+          checklist: freshChecklist(["particulars_drafted", "particulars_served", "bundle_compiled", "bundle_filed", "counsel_briefed"]),
+          ledger: [
+            { date: daysFromNow(-70), category: "Court fee", description: "Claim issue fee", amount: 205 },
+            { date: daysFromNow(-25), category: "Professional fee", description: "Case preparation, 1.8 hours", amount: 360 }
+          ],
+          paidToDate: 565
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function outstandingItems(m) { return m.checklist.filter(function (c) { return !c.done; }); }
+  function ledgerTotal(m) { return m.ledger.reduce(function (s, l) { return s + l.amount; }, 0); }
+
+  function statusInfo(m) {
+    if (m.complete) return { cls: "done", label: "Complete", flag: null };
+    var outstanding = outstandingItems(m);
+    var d = daysUntil(m.hearingAt);
+    if (d < 0) return { cls: "overdue", label: "Hearing date passed", flag: outstanding.length ? ("Hearing date has passed with " + outstanding.length + " checklist item(s) still outstanding.") : null };
+    if (outstanding.length && d <= ATTENTION_WINDOW_DAYS) {
+      return { cls: "attention", label: "Needs attention", flag: outstanding.length + " item(s) still outstanding with " + Math.max(0, Math.round(d)) + " day(s) to the hearing: " + outstanding.map(function (o) { return o.label; }).join("; ") + "." };
+    }
+    return { cls: "ontrack", label: "On track", flag: null };
+  }
+
+  function renderQueue() {
+    var root = document.getElementById("queue-root");
+    var open = data.matters.filter(function (m) { return !m.complete; }).slice();
+    open.sort(function (a, b) { return a.hearingAt - b.hearingAt; });
+    var done = data.matters.filter(function (m) { return m.complete; }).slice();
+    var html = "";
+    if (!open.length) html += '<p class="empty">No open matters. Every hearing is caught up.</p>';
+    open.forEach(function (m) { html += renderCard(m); });
+    if (done.length) {
+      html += '<h3 class="fx-h2" style="font-size:1rem;margin-top:1.4rem;">Recently closed</h3>';
+      done.slice(0, 5).forEach(function (m) { html += renderCard(m); });
+    }
+    root.innerHTML = html;
+    root.querySelectorAll("input[type=checkbox][data-idx]").forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        var idx = Number(cb.dataset.idx), key = cb.dataset.key;
+        var m = data.matters[idx];
+        var item = m.checklist.filter(function (c) { return c.key === key; })[0];
+        if (item) item.done = cb.checked;
+        save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("form[data-ledger-idx]").forEach(function (f) {
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var idx = Number(f.dataset.ledgerIdx);
+        var m = data.matters[idx];
+        var cat = f.querySelector("[data-field=cat]").value;
+        var desc = f.querySelector("[data-field=desc]").value.trim();
+        var amt = parseFloat(f.querySelector("[data-field=amt]").value);
+        if (!desc || isNaN(amt) || amt <= 0) { alert("Fill in a description and a positive amount."); return; }
+        m.ledger.push({ date: Date.now(), category: cat, description: desc, amount: amt });
+        save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("button[data-close-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var m = data.matters[Number(btn.dataset.closeIdx)];
+        m.complete = true;
+        save(); renderQueue();
+      });
+    });
+  }
+
+  function renderLedgerTable(m, idx, editable) {
+    var html = '<table class="ledger"><thead><tr><th>Date</th><th>Category</th><th>Description</th><th class="amt">Amount</th></tr></thead><tbody>';
+    m.ledger.slice().sort(function (a, b) { return a.date - b.date; }).forEach(function (l) {
+      html += "<tr><td>" + fmtDate(l.date) + "</td><td>" + escapeHtml(l.category) + "</td><td>" + escapeHtml(l.description) + '</td><td class="amt">' + fmtMoney(l.amount) + "</td></tr>";
+    });
+    html += "</tbody></table>";
+    var total = ledgerTotal(m);
+    var balance = total - m.paidToDate;
+    html += '<div class="ledger-totals"><span>Total fees and disbursements: ' + fmtMoney(total) + "</span><span>Paid to date: " + fmtMoney(m.paidToDate) + '</span><span class="balance">Balance owed: ' + fmtMoney(balance) + "</span></div>";
+    if (editable) {
+      html += '<form class="ledger-form" data-ledger-idx="' + idx + '">' +
+        '<div class="field"><label>Category</label><select data-field="cat">' +
+          '<option>Court fee</option><option>Barrister fee</option><option>Disbursement</option><option>Professional fee</option>' +
+        "</select></div>" +
+        '<div class="field"><label>Description</label><input type="text" data-field="desc" placeholder="e.g. Advocacy, final hearing"></div>' +
+        '<div class="field" style="max-width:120px;"><label>Amount (£)</label><input type="number" step="0.01" min="0" data-field="amt"></div>' +
+        '<button type="submit" class="fx-btn-ghost">Add charge</button>' +
+        "</form>";
+    }
+    return html;
+  }
+
+  function renderCard(m) {
+    var st = statusInfo(m);
+    var idx = data.matters.indexOf(m);
+    var html = '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + m.ref + '</div><div class="matter-meta">' + escapeHtml(m.matter) + "</div></div><span>";
+    html += '<span class="badge ' + st.cls + '">' + st.label + "</span></span></div>";
+    html += '<div class="matter-meta" style="margin-top:0.4rem;">' + (m.complete ? "Hearing was " + fmtDate(m.hearingAt) : "Next hearing: " + fmtDate(m.hearingAt)) + "</div>";
+    if (st.flag) html += '<div class="matter-flag">&#9888; ' + escapeHtml(st.flag) + "</div>";
+
+    html += '<div class="checklist">';
+    m.checklist.forEach(function (c) {
+      html += '<div class="check-row' + (c.done ? " done-item" : "") + '"><input type="checkbox" id="chk-' + idx + "-" + c.key + '" data-idx="' + idx + '" data-key="' + c.key + '"' + (c.done ? " checked" : "") + (m.complete ? " disabled" : "") + '><label for="chk-' + idx + "-" + c.key + '">' + escapeHtml(c.label) + "</label></div>";
+    });
+    html += "</div>";
+
+    html += '<div class="ledger-wrap">' + renderLedgerTable(m, idx, !m.complete) + "</div>";
+
+    if (!m.complete) {
+      html += '<div style="margin-top:0.8rem;"><button class="fx-btn-ghost" data-close-idx="' + idx + '">Mark hearing complete &amp; close matter</button></div>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var matter = document.getElementById("f-matter").value.trim();
+    var hearingRaw = document.getElementById("f-hearing").value;
+    if (!client || !matter || !hearingRaw) { alert("Fill in the client, matter description, and next hearing date."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    var parsed = new Date(hearingRaw + "T00:00:00");
+    data.matters.push({ id: ref, ref: ref, client: client, matter: matter, hearingAt: isNaN(parsed.getTime()) ? daysFromNow(14) : parsed.getTime(), complete: false, checklist: freshChecklist([]), ledger: [], paidToDate: 0 });
+    save(); renderQueue();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderQueue();
+  });
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var m = data.matters.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!m) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No record found for that reference number. Please contact us directly.</p></div>'; return; }
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(m.matter) + '</h3><p class="matter-meta">' + (m.complete ? "Hearing was " + fmtDate(m.hearingAt) + ", matter closed." : "Next hearing: " + fmtDate(m.hearingAt)) + "</p>";
+    html += '<h4 class="fx-h2" style="font-size:0.95rem;margin:0.9rem 0 0.2rem;">What is being prepared</h4>';
+    m.checklist.forEach(function (c) {
+      html += '<div class="check-readonly ' + (c.done ? "done" : "pending") + '"><span class="mark">' + (c.done ? "Done" : "Outstanding") + "</span><span>" + escapeHtml(c.label) + "</span></div>";
+    });
+    html += '<h4 class="fx-h2" style="font-size:0.95rem;margin:0.9rem 0 0.2rem;">Fees and disbursements</h4>';
+    html += renderLedgerTable(m, data.matters.indexOf(m), false);
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".hpc-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".hpc-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".hpc-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderQueue();
+})();
+</script>
+</body>
+</html>
