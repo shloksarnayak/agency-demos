@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Field-to-office instruction log, a PestBear example</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .fil-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .fil-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .fil-tab.active { background: var(--ink); color: var(--surface); }
+  .fil-view { display: none; }
+  .fil-view.active { display: block; }
+  .entry-form { display: grid; gap: 0.8rem; max-width: 560px; }
+  .entry-form label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); display: block; margin-bottom: 0.3rem; }
+  .entry-form select, .entry-form input, .entry-form textarea { width: 100%; font: inherit; font-size: 0.86rem; padding: 0.55rem 0.7rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+  .entry-form textarea { min-height: 4.5rem; resize: vertical; }
+  .entry-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+  @media (max-width: 640px) { .entry-row2 { grid-template-columns: 1fr; } }
+  .entry-confirm { margin-top: 0.9rem; padding: 0.8rem 1rem; border-radius: var(--radius-sm); background: var(--good-bg); color: var(--good); font-size: 0.86rem; font-weight: 650; display: none; }
+  .entry-confirm.show { display: block; }
+  .item-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--shadow-sm); margin-bottom: 0.85rem; }
+  .item-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .item-title { font-weight: 660; }
+  .item-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .item-note { font-size: 0.86rem; color: var(--ink-2); margin-top: 0.55rem; line-height: 1.5; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.overdue { color: var(--hot); background: var(--hot-bg); }
+  .badge.soon { color: var(--warn); background: var(--warn-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.resolved { color: var(--good); background: var(--good-bg); }
+  .item-actions { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+  .log { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--rule-soft); }
+  .log-entry { font-size: 0.8rem; color: var(--ink-2); padding: 0.18rem 0; }
+  .log-entry .tag { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-right: 0.4rem; }
+  .note-row { display: flex; gap: 0.4rem; margin-top: 0.6rem; }
+  .note-row input { flex: 1; font: inherit; font-size: 0.8rem; padding: 0.4rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+  .resolve-row { display: flex; gap: 0.4rem; margin-top: 0.6rem; flex-wrap: wrap; }
+  .resolve-row input { flex: 1; min-width: 180px; font: inherit; font-size: 0.8rem; padding: 0.4rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .filter-row { display: flex; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .filter-row select { font: inherit; font-size: 0.8rem; padding: 0.4rem 0.6rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+  .rollup-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 0.6rem; }
+  @media (max-width: 860px) { .rollup-wrap { grid-template-columns: 1fr; } }
+  table.rollup { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  table.rollup th, table.rollup td { text-align: left; padding: 0.4rem 0.5rem; border-bottom: 1px solid var(--rule-soft); }
+  table.rollup th { color: var(--muted); font-weight: 700; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .panel-title { font-size: 1rem; margin: 0 0 0.7rem; font-family: var(--serif); }
+  .why-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.3rem 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); margin-top: 1.5rem; }
+  .why-box h2 { margin-top: 0; font-family: var(--serif); font-size: 1.3rem; }
+  .why-box p { font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .why-box p + p { margin-top: 0.8rem; }
+  .why-box a { color: var(--brand); }
+  .quote { border-left: 3px solid var(--brand); padding-left: 1rem; font-style: italic; color: var(--ink); margin: 0.9rem 0; max-width: 72ch; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../">Field-to-office instruction log</a> / PestBear</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Built for PestBear, Inc.</span>
+  <h1 class="fx-h1">When a customer tells a PestBear technician to stop service, the office should see it the same day</h1>
+  <p class="fx-lede">A customer tells a technician in the field something: stop future treatments, reschedule, a concern about the work, a visit that was not finished. Right now that instruction has to be separately remembered and reported back before the office acts on it. This page is a working example of a small internal tool that removes that second step: the moment a technician logs the instruction, it is visible in an office queue, sorted so the oldest unactioned one surfaces first.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> All branch names below (Oldsmar, Sarasota, Brandon, Port Richey) are real PestBear locations named in this research, but every customer, technician and instruction shown is sample data built to illustrate the mechanism, not a real PestBear interaction.</p></div>
+
+  <div class="fil-tabs">
+    <button class="fil-tab active" data-view="field" type="button">Field entry (technician)</button>
+    <button class="fil-tab" data-view="office" type="button">Office queue</button>
+  </div>
+
+  <section class="fil-view active" id="view-field">
+    <div class="fx-card">
+      <h2 class="panel-title">Log a customer instruction</h2>
+      <p style="font-size:0.85rem;color:var(--ink-2);margin-top:0;">Fill this out from the field, right after the customer tells you something. It appears in the office queue the moment you submit it, no separate call-in required.</p>
+      <div class="entry-form">
+        <div class="entry-row2">
+          <div>
+            <label for="f-branch">Branch</label>
+            <select id="f-branch">
+              <option>Oldsmar</option>
+              <option>Sarasota</option>
+              <option>Brandon</option>
+              <option>Port Richey</option>
+            </select>
+          </div>
+          <div>
+            <label for="f-tech">Technician</label>
+            <select id="f-tech">
+              <option>Technician 1</option>
+              <option>Technician 2</option>
+              <option>Technician 3</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="f-customer">Customer name</label>
+          <input type="text" id="f-customer" placeholder="e.g. Sample Customer">
+        </div>
+        <div>
+          <label for="f-type">What did the customer say</label>
+          <select id="f-type">
+            <option value="stop-service">Stop / cancel service</option>
+            <option value="reschedule">Reschedule request</option>
+            <option value="concern">Concern about the work</option>
+            <option value="not-completed">Work not completed as expected</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div>
+          <label for="f-note">Note, in your own words</label>
+          <textarea id="f-note" placeholder="e.g. Customer said to stop all future treatments, moving out end of month."></textarea>
+        </div>
+        <div><button class="fx-btn" id="submit-btn" type="button">Send to office</button></div>
+        <div class="entry-confirm" id="entry-confirm">Sent to the office queue. They can see this right now.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="fil-view" id="view-office">
+    <div class="fx-card">
+      <h2 class="panel-title">Open instructions, oldest first</h2>
+      <div class="filter-row">
+        <select id="filter-type">
+          <option value="">All types</option>
+          <option value="stop-service">Stop / cancel service</option>
+          <option value="reschedule">Reschedule request</option>
+          <option value="concern">Concern about the work</option>
+          <option value="not-completed">Work not completed as expected</option>
+          <option value="other">Other</option>
+        </select>
+        <select id="filter-branch">
+          <option value="">All branches</option>
+          <option value="Oldsmar">Oldsmar</option>
+          <option value="Sarasota">Sarasota</option>
+          <option value="Brandon">Brandon</option>
+          <option value="Port Richey">Port Richey</option>
+        </select>
+      </div>
+      <div id="queue-root"></div>
+      <div style="margin-top:1.1rem;"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+    </div>
+
+    <div class="fx-card" style="margin-top:1.2rem;">
+      <h2 class="panel-title">Pattern, by type and by branch</h2>
+      <p style="font-size:0.85rem;color:var(--ink-2);margin-top:0;">Counts every instruction ever logged, open or resolved, so a recurring pattern is visible internally instead of surfacing one complaint at a time.</p>
+      <div class="rollup-wrap">
+        <div>
+          <table class="rollup"><thead><tr><th>Type</th><th>Count</th></tr></thead><tbody id="type-rollup"></tbody></table>
+        </div>
+        <div>
+          <table class="rollup"><thead><tr><th>Branch</th><th>Count</th></tr></thead><tbody id="branch-rollup"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="why-box">
+    <h2>Why this, specifically</h2>
+    <p>PestBear's own response on its BBB profile names this exact gap in its own words:</p>
+    <p class="quote">"PestBear believes the underlying cause of the complaints is miscommunication, including the customers telling the technicians to discontinue services which doesn't get communicated back to the office."</p>
+    <p>That response sits alongside a pattern of dated complaints on the same BBB profile: a missed appointment with a promised callback that never came (9/14/2026), roughly 20 unreturned calls over a lawn-damage dispute (9/3/2026), and separate treatment-outcome disputes where the customer describes difficulty reaching anyone (5/26/2026 and 4/1-4/2/2026). A second, independent source (ComplaintsBoard.com) separately describes a missed scheduled spray with no call to reschedule. This tool targets that specific, self-identified gap: a customer instruction given to a technician that has to be separately remembered and relayed before the office can act on it.</p>
+    <p>This is deliberately scoped apart from PestBear's existing customer account portal (customerportal.myserviceaccount.com, a third-party billing/account-access tool linked from PestBear's own site): that portal is for a customer to view billing and account details, not for a technician to relay what a customer just told them in the field. This tool does not touch billing or account access and does not compete with that portal.</p>
+    <p>The branch names shown (Oldsmar, Sarasota, Brandon, Port Richey) come from PestBear's own headquarters address (Oldsmar) and from PestBear-specific technician and customer-service job postings found on third-party job boards covering those locations. No current technician or office staff name is used anywhere on this page; every customer and instruction shown is fictional sample data built to illustrate the mechanism.</p>
+  </div>
+
+  <section style="margin-top:1.8rem;">
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits" style="display:flex;flex-direction:column;gap:1.1rem;">
+      <div class="lim" style="border-left:2px solid var(--rule);padding-left:1rem;font-size:0.92rem;line-height:1.62;color:var(--ink-2);max-width:78ch;"><b style="color:var(--ink);font-weight:640;">Field entry works from a phone in the field.</b> A real build is a mobile-friendly form a technician can fill out between stops, or a small addition to whatever field-service system PestBear's team already carries.</div>
+      <div class="lim" style="border-left:2px solid var(--rule);padding-left:1rem;font-size:0.92rem;line-height:1.62;color:var(--ink-2);max-width:78ch;"><b style="color:var(--ink);font-weight:640;">The office gets alerted, not just listed.</b> A real build can text or page the office the moment an instruction is logged, and again if it sits unactioned past the same-day threshold, instead of relying on someone opening this page.</div>
+      <div class="lim" style="border-left:2px solid var(--rule);padding-left:1rem;font-size:0.92rem;line-height:1.62;color:var(--ink-2);max-width:78ch;"><b style="color:var(--ink);font-weight:640;">It is separate from billing.</b> This tool only relays field-to-office instructions; it does not change, pause or cancel billing on its own. Stopping a charge after a cancel instruction is still a deliberate office action, now with a visible, timestamped record that the instruction was received.</div>
+      <div class="lim" style="border-left:2px solid var(--rule);padding-left:1rem;font-size:0.92rem;line-height:1.62;color:var(--ink-2);max-width:78ch;"><b style="color:var(--ink);font-weight:640;">See the generic version: <a href="../../" style="color:var(--brand);">field-to-office instruction log template</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by PestBear, Inc.</strong></p><p>Prepared by Shlok Sarnayak. Fictional instruction and customer data on this page, not connected to any live PestBear system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "fil_pestbear_v1";
+  var SLA_HOURS = 8;
+  var SEQ_KEY_START = 2004;
+
+  var TYPES = {
+    "stop-service": "Stop / cancel service",
+    "reschedule": "Reschedule request",
+    "concern": "Concern about the work",
+    "not-completed": "Work not completed as expected",
+    "other": "Other"
+  };
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function hoursFromNow(h) { return Date.now() + h * 3600000; }
+  function fmtDuration(hrs) {
+    var abs = Math.abs(hrs);
+    if (abs < 1) return "under an hour";
+    var days = Math.floor(abs / 24), rem = Math.round(abs % 24);
+    if (days < 1) return Math.round(abs) + "h";
+    return days + "d " + rem + "h";
+  }
+
+  function defaultData() {
+    return {
+      seq: SEQ_KEY_START,
+      items: [
+        {
+          ref: "PB-2001", customer: "Sample Customer A", branch: "Oldsmar", tech: "Technician 1",
+          type: "stop-service", note: "Customer said to discontinue all future treatments, moving out end of month. Mirrors PestBear's own BBB-cited complaint pattern.",
+          loggedAt: hoursFromNow(-120), status: "new", notes: [], ackAt: null, resolvedAt: null, resolutionNote: null
+        },
+        {
+          ref: "PB-2002", customer: "Sample Customer B", branch: "Sarasota", tech: "Technician 2",
+          type: "concern", note: "Customer unhappy about a patch of lawn that looks damaged after treatment, asked for a callback. Mirrors the 9/3/2026 BBB lawn-damage complaint pattern.",
+          loggedAt: hoursFromNow(-40), status: "acknowledged", ackAt: hoursFromNow(-38),
+          notes: [{ at: hoursFromNow(-38), text: "Left a voicemail to schedule a callback, no answer yet." }],
+          resolvedAt: null, resolutionNote: null
+        },
+        {
+          ref: "PB-2003", customer: "Sample Customer C", branch: "Brandon", tech: "Technician 3",
+          type: "reschedule", note: "Customer asked to move next visit to the following week, not home today.",
+          loggedAt: hoursFromNow(-2), status: "new", notes: [], ackAt: null, resolvedAt: null, resolutionNote: null
+        },
+        {
+          ref: "PB-2004", customer: "Sample Customer D", branch: "Port Richey", tech: "Technician 1",
+          type: "not-completed", note: "Rain started partway through, treatment not finished. Customer aware and okay with a follow-up visit.",
+          loggedAt: hoursFromNow(-60), status: "resolved", ackAt: hoursFromNow(-58), resolvedAt: hoursFromNow(-15),
+          resolutionNote: "Follow-up visit scheduled and completed.", notes: []
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function ageHours(it) { return (Date.now() - it.loggedAt) / 3600000; }
+
+  function statusBadge(it) {
+    if (it.status === "resolved") return { cls: "resolved", label: "Resolved" };
+    var age = ageHours(it);
+    if (age > SLA_HOURS) return { cls: "overdue", label: "Needs attention, open " + fmtDuration(age) };
+    if (age > SLA_HOURS * 0.5) return { cls: "soon", label: "Due soon" };
+    return { cls: "ontrack", label: it.status === "acknowledged" ? "Acknowledged" : "New" };
+  }
+
+  function renderQueue() {
+    var root = document.getElementById("queue-root");
+    var typeFilter = document.getElementById("filter-type").value;
+    var branchFilter = document.getElementById("filter-branch").value;
+    var open = data.items.filter(function (it) {
+      if (it.status === "resolved") return false;
+      if (typeFilter && it.type !== typeFilter) return false;
+      if (branchFilter && it.branch !== branchFilter) return false;
+      return true;
+    }).slice().sort(function (a, b) { return a.loggedAt - b.loggedAt; });
+    var resolved = data.items.filter(function (it) {
+      if (it.status !== "resolved") return false;
+      if (typeFilter && it.type !== typeFilter) return false;
+      if (branchFilter && it.branch !== branchFilter) return false;
+      return true;
+    }).slice().sort(function (a, b) { return b.resolvedAt - a.resolvedAt; });
+
+    var html = "";
+    if (!open.length) html += '<p class="empty">Nothing open right now.</p>';
+    open.forEach(function (it) { html += renderCard(it); });
+    if (resolved.length) {
+      html += '<h3 class="fx-h2" style="font-size:1rem;margin-top:1.4rem;">Recently resolved</h3>';
+      resolved.slice(0, 5).forEach(function (it) { html += renderCard(it); });
+    }
+    root.innerHTML = html;
+  }
+
+  function renderCard(it) {
+    var idx = data.items.indexOf(it);
+    var st = statusBadge(it);
+    var html = '<div class="item-card"><div class="item-head"><div><div class="item-title">' + escapeHtml(it.customer) + " &middot; " + it.ref + '</div><div class="item-meta">' + TYPES[it.type] + " &middot; " + escapeHtml(it.branch) + " &middot; " + escapeHtml(it.tech) + " &middot; logged " + fmtDate(it.loggedAt) + '</div></div><span class="badge ' + st.cls + '">' + st.label + "</span></div>";
+    html += '<div class="item-note">' + escapeHtml(it.note) + "</div>";
+    if (it.notes.length) {
+      html += '<div class="log">';
+      it.notes.slice().reverse().forEach(function (n) { html += '<div class="log-entry"><span class="tag">' + fmtDate(n.at) + "</span>" + escapeHtml(n.text) + "</div>"; });
+      html += "</div>";
+    }
+    if (it.status === "resolved") {
+      html += '<div class="item-meta" style="margin-top:0.6rem;">Resolved ' + fmtDate(it.resolvedAt) + ": " + escapeHtml(it.resolutionNote || "") + "</div>";
+    } else {
+      html += '<div class="item-actions">';
+      if (it.status === "new") html += '<button class="fx-btn-ghost" onclick="__fil.ack(' + idx + ')">Acknowledge</button>';
+      html += "</div>";
+      html += '<div class="note-row"><input type="text" id="note-' + idx + '" placeholder="Add an internal note"><button class="fx-btn-ghost" onclick="__fil.addNote(' + idx + ')">Add</button></div>';
+      html += '<div class="resolve-row"><input type="text" id="resolve-' + idx + '" placeholder="How was this resolved"><button class="fx-btn" onclick="__fil.resolve(' + idx + ')">Resolve</button></div>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function renderRollup() {
+    var typeCounts = {}, branchCounts = {};
+    data.items.forEach(function (it) {
+      typeCounts[it.type] = (typeCounts[it.type] || 0) + 1;
+      branchCounts[it.branch] = (branchCounts[it.branch] || 0) + 1;
+    });
+    var typeRows = Object.keys(typeCounts).sort(function (a, b) { return typeCounts[b] - typeCounts[a]; })
+      .map(function (t) { return "<tr><td>" + TYPES[t] + "</td><td>" + typeCounts[t] + "</td></tr>"; }).join("");
+    var branchRows = Object.keys(branchCounts).sort(function (a, b) { return branchCounts[b] - branchCounts[a]; })
+      .map(function (b) { return "<tr><td>" + escapeHtml(b) + "</td><td>" + branchCounts[b] + "</td></tr>"; }).join("");
+    document.getElementById("type-rollup").innerHTML = typeRows || '<tr><td colspan="2" class="empty">No instructions logged</td></tr>';
+    document.getElementById("branch-rollup").innerHTML = branchRows || '<tr><td colspan="2" class="empty">No instructions logged</td></tr>';
+  }
+
+  function renderAll() { renderQueue(); renderRollup(); }
+
+  window.__fil = {
+    ack: function (idx) {
+      data.items[idx].status = "acknowledged";
+      data.items[idx].ackAt = Date.now();
+      save(); renderAll();
+    },
+    addNote: function (idx) {
+      var input = document.getElementById("note-" + idx);
+      var text = input.value.trim();
+      if (!text) return;
+      data.items[idx].notes.push({ at: Date.now(), text: text });
+      save(); renderAll();
+    },
+    resolve: function (idx) {
+      var input = document.getElementById("resolve-" + idx);
+      var text = input.value.trim();
+      if (!text) { alert("Add a short note on how this was resolved first."); return; }
+      data.items[idx].status = "resolved";
+      data.items[idx].resolvedAt = Date.now();
+      data.items[idx].resolutionNote = text;
+      save(); renderAll();
+    }
+  };
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderAll();
+  });
+
+  document.getElementById("filter-type").addEventListener("change", renderQueue);
+  document.getElementById("filter-branch").addEventListener("change", renderQueue);
+
+  document.getElementById("submit-btn").addEventListener("click", function () {
+    var customer = document.getElementById("f-customer").value.trim() || "Sample Customer";
+    var branch = document.getElementById("f-branch").value;
+    var tech = document.getElementById("f-tech").value;
+    var type = document.getElementById("f-type").value;
+    var note = document.getElementById("f-note").value.trim();
+    if (!note) { alert("Add a short note on what the customer said first."); return; }
+    data.seq += 1;
+    data.items.push({
+      ref: "PB-" + data.seq, customer: customer, branch: branch, tech: tech, type: type, note: note,
+      loggedAt: Date.now(), status: "new", notes: [], ackAt: null, resolvedAt: null, resolutionNote: null
+    });
+    save();
+    document.getElementById("f-customer").value = "";
+    document.getElementById("f-note").value = "";
+    var confirmEl = document.getElementById("entry-confirm");
+    confirmEl.classList.add("show");
+    setTimeout(function () { confirmEl.classList.remove("show"); }, 4000);
+    renderAll();
+  });
+
+  document.querySelectorAll(".fil-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".fil-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".fil-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
