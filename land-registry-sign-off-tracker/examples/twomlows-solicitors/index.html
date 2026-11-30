@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Land Registry sign-off tracker, Twomlows Solicitors example</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .lrt-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .lrt-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .lrt-tab.active { background: var(--ink); color: var(--surface); }
+  .lrt-view { display: none; }
+  .lrt-view.active { display: block; }
+  .team-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+  .team-chip { font-size: 0.76rem; font-weight: 650; padding: 0.35rem 0.7rem; border-radius: 999px; background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--rule); }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .inline-form { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: end; margin-top: 0.6rem; }
+  .inline-form .field { flex: 1; min-width: 140px; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); margin-bottom: 1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.attention { color: var(--warn); background: var(--warn-bg); }
+  .badge.overdue { color: var(--hot); background: var(--hot-bg); }
+  .badge.done { color: var(--good); background: var(--good-bg); }
+  .matter-flag { font-size: 0.84rem; color: var(--hot); margin-top: 0.4rem; font-weight: 650; }
+  .stage-row { margin-top: 0.7rem; font-size: 0.88rem; display: flex; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .stage-row b { font-weight: 660; }
+  .block-wrap { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid var(--rule-soft); }
+  .block-title { font-size: 0.78rem; font-weight: 750; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-2); margin-bottom: 0.4rem; }
+  .approval-line { font-size: 0.88rem; display: flex; gap: 0.5rem; align-items: baseline; }
+  .approval-line.logged { color: var(--good); font-weight: 650; }
+  .approval-line.missing { color: var(--warn); font-weight: 650; }
+  .referral-item { font-size: 0.85rem; padding: 0.3rem 0; border-bottom: 1px solid var(--rule-soft); }
+  .referral-item:last-child { border-bottom: none; }
+  .referral-item .rmeta { color: var(--muted); font-size: 0.75rem; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 520px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.7rem; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../index.html">Land Registry sign-off tracker</a> / Twomlows Solicitors</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Working example, built around Twomlows Solicitors' own published facts and a public Legal Ombudsman decision</span>
+  <h1 class="fx-h1">A first-registration application cancelled over an unanswered Land Registry query, and a plan submitted without the client's approval: both upheld by the Legal Ombudsman</h1>
+  <p class="fx-lede">Twomlows Limited, trading as Twomlows Solicitors (SRA no. 653973, established 1984, offices in Caldicot, Chepstow and Monmouth), is a general-practice firm covering conveyancing, probate, family law, personal injury, commercial advice and criminal defence. A Legal Ombudsman Final Decision dated 21 May 2025, naming the firm directly, upheld five of eight investigated complaints on a single first-registration and transfer-of-equity matter: no evidence of any work for eight months, a failure to respond to Land Registry requisitions before the stated cancellation date which got the application cancelled, incorrect SDLT and CGT advice given without flagging the gap or recommending specialist advice, a failure to follow the client's instruction to pause, and a plan submitted to the Land Registry without the client's recorded approval. The firm was ordered to waive its &pound;420 transfer-of-equity fee and pay the client &pound;14,376.51. Below is a working tool sized to close the three specific process failures the Ombudsman actually found, not the firm's wider legal judgment, which this research did not examine.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> Client names, matter details and dates on this page are sample data, illustrative only, not Twomlows Solicitors' real client or matter records. One of the four sample matters below is deliberately shaped to mirror the pattern the Legal Ombudsman's decision describes (a Land Registry requisition left unanswered past its stated cancellation date) to make the tool concrete, not because it reflects a real Twomlows client or matter.</p></div>
+
+  <div class="lrt-tabs">
+    <button class="lrt-tab active" data-view="team" type="button">Team view</button>
+    <button class="lrt-tab" data-view="client" type="button">Client status check</button>
+  </div>
+
+  <section class="lrt-view active" id="view-team">
+    <div class="team-row">
+      <span class="team-chip">Molly Twomlow &middot; Director</span>
+      <span class="team-chip">Andrew John Twomlow &middot; Director</span>
+      <span class="team-chip">Eleanor Rose Twomlow &middot; Solicitor &amp; Director</span>
+    </div>
+    <h2 class="fx-h2" style="margin-top:0;">Log a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field span2"><label for="f-client">Client name</label><input type="text" id="f-client" placeholder="e.g. Sample Client A"></div>
+      <div class="field span2"><label for="f-matter">Matter description</label><input type="text" id="f-matter" placeholder="e.g. First registration, residential purchase (Caldicot office)"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add to queue</button></div>
+    </form>
+    <p class="matter-meta" style="margin-top:0.6rem;">A real deployment shows this same queue to every fee earner across all three offices who needs it, on one shared screen, instead of one person's diary.</p>
+
+    <h2 class="fx-h2" style="margin-top:1.6rem;">Open matters, most urgent first</h2>
+    <div id="queue-root"></div>
+    <div style="margin-top:1.1rem;"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="lrt-view" id="view-client">
+    <h2 class="fx-h2" style="margin-top:0;">Check a matter</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Matter reference number</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. TWM-1001">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check matter</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try TWM-1001, TWM-1002, TWM-1003 or TWM-1004 from the team view's sample queue.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The reference code is whatever Twomlows already hands out.</b> A real build reads from an existing matter number instead of inventing a new one for the client to remember.</div>
+      <div class="lim"><b>The approval checkpoint here is a logged note.</b> A real build could attach the actual evidence behind it, a scanned instruction, an email thread or an e-signature, rather than just a date and a method, closing the exact gap the Ombudsman decision describes on the unapproved plan.</div>
+      <div class="lim"><b>Requisition dates here are typed in by hand.</b> A real build could log the Land Registry's stated cancellation date the moment that correspondence is received or scanned in, so it is flagged the same day, not discovered close to the deadline.</div>
+      <div class="lim"><b>This is scoped to one workflow.</b> Land Registry submission and sign-off for property and conveyancing matters only, the three failure modes above. It does not address Twomlows' family law, criminal defence, personal injury, wills or probate work, nor the substantive legal correctness of advice given in other matters, none of which this research examined.</div>
+      <div class="lim"><b>See the generic version this was built from:</b> <a href="../../index.html">Land Registry sign-off tracker template</a>.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by Twomlows Limited, trading as Twomlows Solicitors.</strong></p><p>Prepared by Shlok Sarnayak. Fictional matter data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "lrt_twomlows_v1";
+  var REF_PREFIX = "TWM-";
+  var ATTENTION_WINDOW_DAYS = 10;
+  var STAGES = ["pre_submission", "submitted", "requisition_raised", "registered"];
+  var STAGE_LABEL = {
+    pre_submission: "Pre-submission (searches / drafting)",
+    submitted: "Submitted to the Land Registry",
+    requisition_raised: "Land Registry has raised a query",
+    registered: "Registered / matter complete"
+  };
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return ts == null ? "" : new Date(ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function daysUntil(ts) { return (ts - Date.now()) / 86400000; }
+
+  function defaultData() {
+    return {
+      seq: 1004,
+      matters: [
+        {
+          id: REF_PREFIX + "1001", ref: REF_PREFIX + "1001", client: "Sample Client A",
+          matter: "First registration, residential purchase (Caldicot office)", stage: "requisition_raised",
+          approval: { logged: true, at: daysFromNow(-19), method: "Email" },
+          cancellationAt: daysFromNow(21), requisitionAnswered: false,
+          referrals: []
+        },
+        {
+          id: REF_PREFIX + "1002", ref: REF_PREFIX + "1002", client: "Sample Client B",
+          matter: "Transfer of equity (Chepstow office)", stage: "requisition_raised",
+          approval: { logged: true, at: daysFromNow(-12), method: "In person" },
+          cancellationAt: daysFromNow(6), requisitionAnswered: false,
+          referrals: [ { question: "Is Stamp Duty Land Tax payable on this transfer of equity?", referredTo: "Client's own accountant", at: daysFromNow(-9) } ]
+        },
+        {
+          id: REF_PREFIX + "1003", ref: REF_PREFIX + "1003", client: "Sample Client C (illustrative, Ombudsman-decision pattern)",
+          matter: "First registration, residential purchase and transfer (Monmouth office)", stage: "requisition_raised",
+          approval: { logged: true, at: daysFromNow(-240), method: "Letter" },
+          cancellationAt: daysFromNow(-9), requisitionAnswered: false,
+          referrals: []
+        },
+        {
+          id: REF_PREFIX + "1004", ref: REF_PREFIX + "1004", client: "Sample Client D",
+          matter: "Standard transfer, residential sale (Caldicot office)", stage: "pre_submission",
+          approval: { logged: false, at: null, method: null },
+          cancellationAt: null, requisitionAnswered: false,
+          referrals: []
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function statusInfo(m) {
+    if (m.stage === "registered") return { cls: "done", label: "Registered", flag: null };
+    if (m.stage === "pre_submission") {
+      if (!m.approval.logged) return { cls: "attention", label: "Awaiting client approval", flag: "Cannot be submitted to the Land Registry until the client's approval of the plan / transfer documents is logged below." };
+      return { cls: "ontrack", label: "Ready to submit", flag: null };
+    }
+    if (m.stage === "submitted") return { cls: "ontrack", label: "Submitted, no query raised", flag: null };
+    if (m.stage === "requisition_raised") {
+      if (m.requisitionAnswered) return { cls: "ontrack", label: "Query answered", flag: null };
+      var d = daysUntil(m.cancellationAt);
+      if (d < 0) return { cls: "overdue", label: "Cancellation date passed", flag: "The Land Registry's stated cancellation date passed " + Math.abs(Math.round(d)) + " day(s) ago with no logged response. Left unanswered, this application will be cancelled." };
+      if (d <= ATTENTION_WINDOW_DAYS) return { cls: "attention", label: "Needs attention", flag: "Land Registry requisition due by " + fmtDate(m.cancellationAt) + ", " + Math.max(0, Math.round(d)) + " day(s) away." };
+      return { cls: "ontrack", label: "Query open, on track", flag: null };
+    }
+    return { cls: "ontrack", label: "On track", flag: null };
+  }
+
+  function nextStage(stage) {
+    var i = STAGES.indexOf(stage);
+    return i >= 0 && i < STAGES.length - 1 ? STAGES[i + 1] : null;
+  }
+
+  function renderQueue() {
+    var root = document.getElementById("queue-root");
+    var open = data.matters.filter(function (m) { return m.stage !== "registered"; }).slice();
+    var sev = { overdue: 0, attention: 1, ontrack: 2, done: 3 };
+    open.sort(function (a, b) { return sev[statusInfo(a).cls] - sev[statusInfo(b).cls]; });
+    var done = data.matters.filter(function (m) { return m.stage === "registered"; }).slice();
+    var html = "";
+    if (!open.length) html += '<p class="empty">No open matters. Every submission is caught up.</p>';
+    open.forEach(function (m) { html += renderCard(m); });
+    if (done.length) {
+      html += '<h3 class="fx-h2" style="font-size:1rem;margin-top:1.4rem;">Recently closed</h3>';
+      done.slice(0, 5).forEach(function (m) { html += renderCard(m); });
+    }
+    root.innerHTML = html;
+    wireCardEvents(root);
+  }
+
+  function wireCardEvents(root) {
+    root.querySelectorAll("button[data-advance-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var m = data.matters[Number(btn.dataset.advanceIdx)];
+        var next = nextStage(m.stage);
+        if (m.stage === "pre_submission" && !m.approval.logged) {
+          alert("This matter cannot be marked as submitted to the Land Registry until the client's approval of the plan or transfer documents has been logged below.");
+          return;
+        }
+        if (next === "requisition_raised") {
+          m.stage = "submitted"; save(); renderQueue(); return;
+        }
+        m.stage = next; save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("form[data-approve-idx]").forEach(function (f) {
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var m = data.matters[Number(f.dataset.approveIdx)];
+        var method = f.querySelector("[data-field=method]").value;
+        m.approval = { logged: true, at: Date.now(), method: method };
+        save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("form[data-raise-idx]").forEach(function (f) {
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var m = data.matters[Number(f.dataset.raiseIdx)];
+        var raw = f.querySelector("[data-field=canceldate]").value;
+        var parsed = new Date(raw + "T00:00:00");
+        if (isNaN(parsed.getTime())) { alert("Enter the Land Registry's stated cancellation date."); return; }
+        m.stage = "requisition_raised"; m.cancellationAt = parsed.getTime(); m.requisitionAnswered = false;
+        save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("button[data-answer-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var m = data.matters[Number(btn.dataset.answerIdx)];
+        m.requisitionAnswered = true; save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("form[data-referral-idx]").forEach(function (f) {
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var m = data.matters[Number(f.dataset.referralIdx)];
+        var q = f.querySelector("[data-field=question]").value.trim();
+        var to = f.querySelector("[data-field=referto]").value.trim();
+        if (!q || !to) { alert("Enter the question raised and who it was referred to."); return; }
+        m.referrals.push({ question: q, referredTo: to, at: Date.now() });
+        save(); renderQueue();
+      });
+    });
+    root.querySelectorAll("button[data-close-idx]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        data.matters[Number(btn.dataset.closeIdx)].stage = "registered";
+        save(); renderQueue();
+      });
+    });
+  }
+
+  function renderApprovalBlock(m, idx) {
+    var html = '<div class="block-wrap"><div class="block-title">Client approval checkpoint</div>';
+    if (m.approval.logged) {
+      html += '<div class="approval-line logged">&#10003; Logged &middot; ' + escapeHtml(m.approval.method) + " &middot; " + fmtDate(m.approval.at) + "</div>";
+    } else {
+      html += '<div class="approval-line missing">Not yet logged. Required before this can be submitted to the Land Registry.</div>';
+      html += '<form class="inline-form" data-approve-idx="' + idx + '">' +
+        '<div class="field"><label>Client approved via</label><select data-field="method"><option>Email</option><option>Phone</option><option>In person</option><option>Letter</option></select></div>' +
+        '<button type="submit" class="fx-btn-ghost">Log client approval</button>' +
+        "</form>";
+    }
+    html += "</div>";
+    return html;
+  }
+
+  function renderRequisitionBlock(m, idx) {
+    if (m.stage === "submitted") {
+      return '<div class="block-wrap"><div class="block-title">Land Registry requisition</div>' +
+        '<form class="inline-form" data-raise-idx="' + idx + '">' +
+        '<div class="field"><label>Cancellation date on the requisition notice</label><input type="date" data-field="canceldate"></div>' +
+        '<button type="submit" class="fx-btn-ghost">Log requisition raised</button>' +
+        "</form></div>";
+    }
+    if (m.stage === "requisition_raised") {
+      var html = '<div class="block-wrap"><div class="block-title">Land Registry requisition</div>';
+      html += "<div class=\"stage-row\">Cancellation date: <b>" + fmtDate(m.cancellationAt) + "</b></div>";
+      if (!m.requisitionAnswered) {
+        html += '<div class="btn-row"><button class="fx-btn-ghost" data-answer-idx="' + idx + '">Mark requisition answered</button></div>';
+      } else {
+        html += '<div class="approval-line logged">&#10003; Answered</div>';
+      }
+      html += "</div>";
+      return html;
+    }
+    return "";
+  }
+
+  function renderReferralBlock(m, idx) {
+    var html = '<div class="block-wrap"><div class="block-title">Tax question referral log (SDLT / CGT)</div>';
+    if (!m.referrals.length) {
+      html += '<p class="empty">No tax questions logged on this matter.</p>';
+    } else {
+      m.referrals.forEach(function (r) {
+        html += '<div class="referral-item"><div>' + escapeHtml(r.question) + '</div><div class="rmeta">Referred to ' + escapeHtml(r.referredTo) + " on " + fmtDate(r.at) + "</div></div>";
+      });
+    }
+    html += '<form class="inline-form" data-referral-idx="' + idx + '">' +
+      '<div class="field" style="flex:2;min-width:220px;"><label>Question raised</label><input type="text" data-field="question" placeholder="e.g. Is CGT payable on this sale?"></div>' +
+      '<div class="field"><label>Referred to</label><input type="text" data-field="referto" placeholder="e.g. Firm-recommended accountant"></div>' +
+      '<button type="submit" class="fx-btn-ghost">Log referral</button>' +
+      "</form></div>";
+    return html;
+  }
+
+  function renderCard(m) {
+    var st = statusInfo(m);
+    var idx = data.matters.indexOf(m);
+    var html = '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + m.ref + '</div><div class="matter-meta">' + escapeHtml(m.matter) + "</div></div><span>";
+    html += '<span class="badge ' + st.cls + '">' + st.label + "</span></span></div>";
+    html += '<div class="stage-row">Stage: <b>' + STAGE_LABEL[m.stage] + "</b></div>";
+    if (st.flag) html += '<div class="matter-flag">&#9888; ' + escapeHtml(st.flag) + "</div>";
+
+    html += renderApprovalBlock(m, idx);
+    html += renderRequisitionBlock(m, idx);
+    html += renderReferralBlock(m, idx);
+
+    if (m.stage !== "registered") {
+      var next = nextStage(m.stage);
+      html += '<div class="btn-row">';
+      if (next && next !== "requisition_raised") {
+        html += '<button class="fx-btn-ghost" data-advance-idx="' + idx + '">Advance to: ' + STAGE_LABEL[next] + "</button>";
+      }
+      if (m.stage === "requisition_raised" && m.requisitionAnswered) {
+        html += '<button class="fx-btn-ghost" data-close-idx="' + idx + '">Mark registered &amp; close</button>';
+      }
+      if (m.stage === "submitted") {
+        html += '<button class="fx-btn-ghost" data-close-idx="' + idx + '">Mark registered &amp; close</button>';
+      }
+      html += "</div>";
+    }
+    html += "</div>";
+    return html;
+  }
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var matter = document.getElementById("f-matter").value.trim();
+    if (!client || !matter) { alert("Fill in the client and matter description."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    data.matters.push({ id: ref, ref: ref, client: client, matter: matter, stage: "pre_submission", approval: { logged: false, at: null, method: null }, cancellationAt: null, requisitionAnswered: false, referrals: [] });
+    save(); renderQueue();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderQueue();
+  });
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var m = data.matters.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!m) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No record found for that reference number. Please contact us directly.</p></div>'; return; }
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(m.matter) + "</h3><p class=\"matter-meta\">Current stage: " + STAGE_LABEL[m.stage] + "</p>";
+    if (m.stage === "requisition_raised" && !m.requisitionAnswered) {
+      html += '<p class="matter-meta">The Land Registry has raised a query on this matter. We are working on a response, due by ' + fmtDate(m.cancellationAt) + ".</p>";
+    }
+    if (m.referrals.length) {
+      html += '<p class="matter-meta">A tax question on this matter was referred to ' + escapeHtml(m.referrals[m.referrals.length - 1].referredTo) + " on " + fmtDate(m.referrals[m.referrals.length - 1].at) + ".</p>";
+    }
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".lrt-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".lrt-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".lrt-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderQueue();
+})();
+</script>
+</body>
+</html>
