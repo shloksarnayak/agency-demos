@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Litigation matter continuity tracker template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .lmc-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .lmc-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .lmc-tab.active { background: var(--ink); color: var(--surface); }
+  .lmc-view { display: none; }
+  .lmc-view.active { display: block; }
+  .threshold-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .threshold-row input { width: 4.5rem; font: inherit; font-size: 0.9rem; padding: 0.4rem 0.6rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .mini-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: flex-end; }
+  .mini-form .field { flex: 1 1 10rem; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.done { color: var(--good); background: var(--good-bg); }
+  .section-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.9rem 0 0.4rem; font-weight: 700; }
+  .deadline-row { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.4rem 0.6rem; border-radius: var(--radius-sm); background: var(--ground); margin-bottom: 0.3rem; flex-wrap: wrap; }
+  .deadline-row.urgent { background: var(--hot-bg); }
+  .deadline-row.done { opacity: 0.6; text-decoration: line-through; }
+  .deadline-label { font-size: 0.88rem; }
+  .deadline-date { font-size: 0.76rem; color: var(--muted); font-family: var(--mono); }
+  .handover-row { font-size: 0.85rem; color: var(--ink-2); padding: 0.3rem 0; }
+  .handover-row .flag { color: var(--hot); font-weight: 700; }
+  .handover-row .ok { color: var(--good); font-weight: 700; }
+  .history-entry { font-size: 0.82rem; color: var(--ink-2); padding: 0.25rem 0; border-top: 1px solid var(--rule-soft); }
+  .history-entry .tag { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-right: 0.4rem; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 460px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .team-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .btn-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Litigation matter continuity tracker</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">A litigation file shouldn't go quiet between hearings, and a handover shouldn't go unnoticed</h1>
+  <p class="fx-lede">Many small litigation practices run deadline tracking, case-handler continuity and the case record itself on one person's memory and a paper file. This page shows one small, working tool that closes three specific gaps at once: a dated flag for procedural deadlines raised as soon as they're known rather than discovered the night before a hearing; a mandatory handover log that requires a logged reassignment and a client notification whenever a case handler changes, so continuity is never silently lost; and a single case-history log of instructions and documents received that the team can check before making representations to a court, instead of relying on recollection.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real firm, the matter list reads from whatever already tracks open files (a case-management system, a spreadsheet, a diary), and the reference numbers are whatever the firm already uses.</p></div>
+
+  <div class="lmc-tabs">
+    <button class="lmc-tab active" data-view="office" type="button">Team view</button>
+    <button class="lmc-tab" data-view="customer" type="button">Client matter check</button>
+  </div>
+
+  <section class="lmc-view active" id="view-office">
+    <div class="threshold-row">
+      <label for="threshold-input" style="font-size:0.82rem;font-weight:700;">Flag a deadline as urgent within</label>
+      <input type="number" id="threshold-input" min="1" value="5">
+      <span style="font-size:0.82rem;color:var(--ink-2);">days</span>
+    </div>
+    <h2 class="fx-h2" style="margin-top:0;">Open a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field"><label for="f-client">Client name</label><input type="text" id="f-client" placeholder="e.g. Sample Client A"></div>
+      <div class="field"><label for="f-type">Matter type</label><input type="text" id="f-type" placeholder="e.g. Civil litigation, appeal"></div>
+      <div class="field span2"><label for="f-handler">Case handler</label><input type="text" id="f-handler" placeholder="e.g. Sample Fee Earner"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add matter</button></div>
+    </form>
+    <p class="team-note">Every fee earner and support staff member sees the same shared file, no separate login or paper diary needed.</p>
+    <h2 class="fx-h2">Open matters</h2>
+    <div id="matters-root"></div>
+    <div class="btn-row"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="lmc-view" id="view-customer">
+    <h2 class="fx-h2" style="margin-top:0;">Check a matter</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Matter reference</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. SMP-1001">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check matter</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try SMP-1001, SMP-1002 or SMP-1003 from the team view's sample matters. Shows who is currently handling the file and the next deadline, not the full case record.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The matter reference is whatever the firm already uses on file.</b> A real build reads from the firm's existing case/file reference instead of inventing a new one.</div>
+      <div class="lim"><b>The client notification here is a log entry, not a real send.</b> A real build wires the handover notice to the firm's existing email system so the client is actually told the moment a handover happens.</div>
+      <div class="lim"><b>This does not replace a fee earner's own professional judgment on a file.</b> It only makes a deadline, a handover, or the file's own instruction history visible to the whole team automatically, instead of relying on one person's memory.</div>
+      <div class="lim"><b>Scoped narrowly on purpose.</b> This tool covers deadline tracking, handover continuity and a case-instruction log only. It does not give legal advice or touch billing, those need a different fix and are out of scope here.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional matter and client data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "lmc_template_v1";
+  var SEQ_START = 1003;
+  var REF_PREFIX = "SMP-";
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+  function fmtDateTime(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function daysUntil(ts) { return (ts - Date.now()) / 86400000; }
+
+  function defaultData() {
+    return {
+      seq: SEQ_START,
+      matters: [
+        {
+          ref: "SMP-1001", client: "Sample Client A", type: "Civil litigation, appeal",
+          handler: "Sample Fee Earner 1",
+          handoverLog: [{ at: daysFromNow(-20), from: null, to: "Sample Fee Earner 1", notified: true, notifiedAt: daysFromNow(-20) }],
+          deadlines: [
+            { id: 1, label: "Order full court transcript (appeal bundle)", dueAt: daysFromNow(2), done: false },
+            { id: 2, label: "File skeleton argument", dueAt: daysFromNow(18), done: false }
+          ],
+          historyLog: [
+            { at: daysFromNow(-20), text: "Client instructed firm by phone; letter of engagement sent same day." },
+            { at: daysFromNow(-6), text: "Full bundle of trial documents received from client." }
+          ]
+        },
+        {
+          ref: "SMP-1002", client: "Sample Client B", type: "Civil litigation, breach of contract",
+          handler: "Sample Fee Earner 2",
+          handoverLog: [
+            { at: daysFromNow(-40), from: null, to: "Sample Fee Earner 1", notified: true, notifiedAt: daysFromNow(-40) },
+            { at: daysFromNow(-1), from: "Sample Fee Earner 1", to: "Sample Fee Earner 2", notified: false, notifiedAt: null }
+          ],
+          deadlines: [
+            { id: 1, label: "Respond to other side's disclosure request", dueAt: daysFromNow(9), done: false }
+          ],
+          historyLog: [
+            { at: daysFromNow(-40), text: "Client instructed firm in person; signed client-care letter on file." }
+          ]
+        },
+        {
+          ref: "SMP-1003", client: "Sample Client C", type: "Civil litigation, case ready for hearing",
+          handler: "Sample Fee Earner 1",
+          handoverLog: [{ at: daysFromNow(-60), from: null, to: "Sample Fee Earner 1", notified: true, notifiedAt: daysFromNow(-60) }],
+          deadlines: [
+            { id: 1, label: "Final hearing", dueAt: daysFromNow(30), done: false }
+          ],
+          historyLog: [
+            { at: daysFromNow(-60), text: "Client instructed firm by email." },
+            { at: daysFromNow(-50), text: "Initial documents and witness statement received from client." },
+            { at: daysFromNow(-5), text: "Checked before preparing court representations: all instruction dates and document receipt dates above confirmed against this log." }
+          ]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function getThreshold() {
+    var v = parseInt(document.getElementById("threshold-input").value, 10);
+    return isNaN(v) || v < 1 ? 5 : v;
+  }
+
+  function deadlineStatus(d, threshold) {
+    if (d.done) return { cls: "done", label: "Done" };
+    var days = daysUntil(d.dueAt);
+    if (days < 0) return { cls: "urgent", label: "Overdue" };
+    if (days <= threshold) return { cls: "urgent", label: "Urgent" };
+    return { cls: "", label: "Upcoming" };
+  }
+
+  function matterBadge(m, threshold) {
+    var urgent = m.deadlines.some(function (d) { return !d.done && daysUntil(d.dueAt) <= threshold; });
+    var unnotified = m.handoverLog.some(function (h) { return !h.notified; });
+    if (urgent || unnotified) return { cls: "attention", label: "Needs attention" };
+    return { cls: "ontrack", label: "On track" };
+  }
+
+  function renderMatters() {
+    var root = document.getElementById("matters-root");
+    var threshold = getThreshold();
+    if (!data.matters.length) { root.innerHTML = '<p class="empty">No open matters.</p>'; return; }
+    var html = "";
+    data.matters.forEach(function (m, idx) {
+      var badge = matterBadge(m, threshold);
+      html += '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + escapeHtml(m.ref) + '</div><div class="matter-meta">' + escapeHtml(m.type) + '</div></div><span class="badge ' + badge.cls + '">' + badge.label + "</span></div>";
+
+      html += '<div class="section-label">Deadlines</div>';
+      m.deadlines.forEach(function (d) {
+        var st = deadlineStatus(d, threshold);
+        html += '<div class="deadline-row ' + (d.done ? "done" : (st.cls === "urgent" ? "urgent" : "")) + '"><span class="deadline-label">' + escapeHtml(d.label) + '</span><span><span class="deadline-date">' + fmtDate(d.dueAt) + "</span> ";
+        if (!d.done) html += '<button class="fx-btn-ghost" style="padding:0.2rem 0.6rem;font-size:0.72rem;" onclick="__lmc.markDone(' + idx + ',' + d.id + ')">Mark done</button>';
+        html += "</span></div>";
+      });
+      html += '<div class="mini-form"><div class="field"><label>New deadline</label><input type="text" id="dl-label-' + idx + '" placeholder="e.g. File response"></div><div class="field" style="flex:0 0 9rem;"><label>Due</label><input type="date" id="dl-date-' + idx + '"></div><button class="fx-btn-ghost" onclick="__lmc.addDeadline(' + idx + ')">Add</button></div>';
+
+      html += '<div class="section-label">Case handler &amp; handover log</div><div>Current handler: <b>' + escapeHtml(m.handler) + '</b></div>';
+      m.handoverLog.slice().reverse().forEach(function (h) {
+        html += '<div class="handover-row">' + fmtDate(h.at) + ": " + (h.from ? escapeHtml(h.from) + " &rarr; " : "Assigned to ") + escapeHtml(h.to);
+        html += h.notified ? ' &mdash; <span class="ok">client notified ' + fmtDate(h.notifiedAt) + '</span>' : ' &mdash; <span class="flag">client not yet told</span>';
+        html += "</div>";
+      });
+      var lastUnnotified = m.handoverLog.filter(function (h) { return !h.notified; })[0];
+      if (lastUnnotified) html += '<div class="btn-row"><button class="fx-btn-ghost" onclick="__lmc.markNotified(' + idx + ')">Mark client notified</button></div>';
+      html += '<div class="mini-form"><div class="field"><label>Reassign to</label><input type="text" id="ho-name-' + idx + '" placeholder="e.g. Sample Fee Earner 3"></div><label style="display:flex;align-items:center;gap:0.3rem;font-size:0.8rem;margin-top:1.4rem;"><input type="checkbox" id="ho-notified-' + idx + '"> client notified now</label><button class="fx-btn-ghost" onclick="__lmc.reassign(' + idx + ')">Log handover</button></div>';
+
+      html += '<div class="section-label">Case-history log</div>';
+      if (!m.historyLog.length) html += '<p class="empty">No entries yet.</p>';
+      m.historyLog.slice().reverse().forEach(function (h) {
+        html += '<div class="history-entry"><span class="tag">' + fmtDateTime(h.at) + "</span>" + escapeHtml(h.text) + "</div>";
+      });
+      html += '<div class="mini-form"><div class="field" style="flex:1 1 100%;"><label>Add entry (e.g. instruction received, documents handed over)</label><input type="text" id="hist-text-' + idx + '" placeholder="e.g. Client handed over medical report"></div><button class="fx-btn-ghost" onclick="__lmc.addHistory(' + idx + ')">Add</button></div>';
+
+      html += "</div>";
+    });
+    root.innerHTML = html;
+  }
+
+  window.__lmc = {
+    markDone: function (idx, id) {
+      var d = data.matters[idx].deadlines.filter(function (x) { return x.id === id; })[0];
+      if (d) d.done = true;
+      save(); renderMatters();
+    },
+    addDeadline: function (idx) {
+      var label = document.getElementById("dl-label-" + idx).value.trim();
+      var dateVal = document.getElementById("dl-date-" + idx).value;
+      if (!label || !dateVal) { alert("Enter both a deadline description and a date."); return; }
+      var m = data.matters[idx];
+      var maxId = m.deadlines.reduce(function (mx, d) { return Math.max(mx, d.id); }, 0);
+      m.deadlines.push({ id: maxId + 1, label: label, dueAt: new Date(dateVal).getTime(), done: false });
+      save(); renderMatters();
+    },
+    reassign: function (idx) {
+      var name = document.getElementById("ho-name-" + idx).value.trim();
+      var notified = document.getElementById("ho-notified-" + idx).checked;
+      if (!name) { alert("Enter the name of the new case handler."); return; }
+      var m = data.matters[idx];
+      var now = Date.now();
+      m.handoverLog.push({ at: now, from: m.handler, to: name, notified: notified, notifiedAt: notified ? now : null });
+      m.handler = name;
+      save(); renderMatters();
+    },
+    markNotified: function (idx) {
+      var m = data.matters[idx];
+      var h = m.handoverLog.filter(function (x) { return !x.notified; })[0];
+      if (h) { h.notified = true; h.notifiedAt = Date.now(); }
+      save(); renderMatters();
+    },
+    addHistory: function (idx) {
+      var text = document.getElementById("hist-text-" + idx).value.trim();
+      if (!text) return;
+      data.matters[idx].historyLog.push({ at: Date.now(), text: text });
+      save(); renderMatters();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var type = document.getElementById("f-type").value.trim();
+    var handler = document.getElementById("f-handler").value.trim();
+    if (!client || !type || !handler) { alert("Fill in client name, matter type and case handler."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    var now = Date.now();
+    data.matters.push({ ref: ref, client: client, type: type, handler: handler, handoverLog: [{ at: now, from: null, to: handler, notified: true, notifiedAt: now }], deadlines: [], historyLog: [{ at: now, text: "Matter opened." }] });
+    save(); renderMatters();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset all matters back to the original sample data?")) return;
+    data = defaultData(); save(); renderMatters();
+  });
+
+  document.getElementById("threshold-input").addEventListener("input", renderMatters);
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var m = data.matters.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!m) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No record found for that matter reference. Please contact us directly.</p></div>'; return; }
+    var nextDeadline = m.deadlines.filter(function (d) { return !d.done; }).sort(function (a, b) { return a.dueAt - b.dueAt; })[0];
+    var lastHandover = m.handoverLog[m.handoverLog.length - 1];
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(m.type) + '</h3>';
+    html += "<p><b>Current case handler:</b> " + escapeHtml(m.handler) + "</p>";
+    if (lastHandover && lastHandover.from) html += "<p style=\"font-size:0.85rem;color:var(--ink-2);\">Your main contact changed on " + fmtDate(lastHandover.at) + (lastHandover.notified ? ", you were notified " + fmtDate(lastHandover.notifiedAt) + "." : " (notification pending).") + "</p>";
+    html += nextDeadline ? "<p><b>Next deadline:</b> " + escapeHtml(nextDeadline.label) + " &mdash; " + fmtDate(nextDeadline.dueAt) + "</p>" : "<p>No open deadlines on this matter.</p>";
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".lmc-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".lmc-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".lmc-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderMatters();
+})();
+</script>
+</body>
+</html>
