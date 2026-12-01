@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Limitation document verification tracker template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .ldv-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .ldv-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .ldv-tab.active { background: var(--ink); color: var(--surface); }
+  .ldv-view { display: none; }
+  .ldv-view.active { display: block; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .mini-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: flex-end; }
+  .mini-form .field { flex: 1 1 10rem; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.cleared { color: var(--good); background: var(--good-bg); }
+  .section-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.9rem 0 0.4rem; font-weight: 700; }
+  .doc-card { border: 1px solid var(--rule-soft); border-radius: 12px; padding: 0.7rem 0.85rem; background: var(--ground); margin-bottom: 0.6rem; }
+  .doc-card.pending { background: var(--hot-bg); }
+  .doc-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .doc-title { font-size: 0.9rem; font-weight: 660; }
+  .doc-meta { font-size: 0.78rem; color: var(--ink-2); margin-top: 0.15rem; }
+  .check-row { display: flex; align-items: center; gap: 0.45rem; font-size: 0.83rem; margin-top: 0.5rem; }
+  .check-row input { width: auto; }
+  .verify-line { font-size: 0.78rem; margin-top: 0.4rem; }
+  .verify-line .ok { color: var(--good); font-weight: 700; }
+  .verify-line .flag { color: var(--hot); font-weight: 700; }
+  .disc-row { font-size: 0.85rem; color: var(--ink-2); padding: 0.3rem 0; border-top: 1px solid var(--rule-soft); }
+  .disc-row .flag { color: var(--hot); font-weight: 700; }
+  .disc-row .ok { color: var(--good); font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 460px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .team-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .btn-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+  .btn-row button:disabled { opacity: 0.45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Limitation document verification tracker</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">A limitation-stopping document shouldn't go out the door unverified, and an error on file shouldn't sit unexplained to the client</h1>
+  <p class="fx-lede">Many small litigation and claims practices rely on one fee earner's memory to double-check the counterparty on a standstill agreement, settlement agreement, or other document meant to stop a limitation clock running, with no second, logged check before it is signed. This page shows one small, working tool that closes two specific gaps at once: a mandatory, logged second-check that confirms the named counterparty against the client's original instructions and the underlying cause of action before any such document can be marked as cleared to sign; and a discrepancy log that flags any detected error or issue on a live file as "client not yet told" in red until someone explicitly logs that the client was notified, so an error can never sit unexplained for a prolonged period.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real firm, the matter list reads from whatever already tracks open files (a case-management system, a spreadsheet, a diary), and the reference numbers are whatever the firm already uses.</p></div>
+
+  <div class="ldv-tabs">
+    <button class="ldv-tab active" data-view="office" type="button">Team view</button>
+    <button class="ldv-tab" data-view="customer" type="button">Client matter check</button>
+  </div>
+
+  <section class="ldv-view active" id="view-office">
+    <h2 class="fx-h2" style="margin-top:0;">Open a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field"><label for="f-client">Client name</label><input type="text" id="f-client" placeholder="e.g. Sample Client A"></div>
+      <div class="field"><label for="f-type">Matter type</label><input type="text" id="f-type" placeholder="e.g. Professional negligence claim"></div>
+      <div class="field span2"><label for="f-handler">Case handler</label><input type="text" id="f-handler" placeholder="e.g. Sample Fee Earner"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add matter</button></div>
+    </form>
+    <p class="team-note">Every fee earner and support staff member sees the same shared file, no separate login or paper diary needed.</p>
+    <h2 class="fx-h2">Open matters</h2>
+    <div id="matters-root"></div>
+    <div class="btn-row"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="ldv-view" id="view-customer">
+    <h2 class="fx-h2" style="margin-top:0;">Check a matter</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Matter reference</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. SMP-1001">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check matter</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try SMP-1001, SMP-1002 or SMP-1003 from the team view's sample matters. Shows the verification status of any limitation-stopping document and whether a notice is pending, not the full file.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The matter reference is whatever the firm already uses on file.</b> A real build reads from the firm's existing case/file reference instead of inventing a new one.</div>
+      <div class="lim"><b>The client notification here is a log entry, not a real send.</b> A real build wires the discrepancy notice to the firm's existing email system so the client is actually told once an issue is logged, instead of it sitting unexplained.</div>
+      <div class="lim"><b>This does not replace a fee earner's own professional judgment on a file.</b> It only makes the counterparty-verification step and the client-notification step mandatory and visible, instead of relying on one person remembering to do them.</div>
+      <div class="lim"><b>Scoped narrowly on purpose.</b> This tool covers verifying the named counterparty on a limitation-stopping document before signature, and logging client notification of a detected discrepancy, only. It does not give legal advice or touch billing, those need a different fix and are out of scope here.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional matter and client data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "ldv_template_v1";
+  var SEQ_START = 1003;
+  var REF_PREFIX = "SMP-";
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+  function fmtDateTime(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+
+  function defaultData() {
+    return {
+      seq: SEQ_START,
+      matters: [
+        {
+          ref: "SMP-1001", client: "Sample Client A", type: "Professional negligence claim",
+          handler: "Sample Fee Earner 1",
+          documents: [
+            { id: 1, docType: "Standstill agreement", counterparty: "Sample Counterparty Firm", checkInstructions: true, checkCause: false, verifiedBy: null, verifiedAt: null, signed: false, signedAt: null }
+          ],
+          discrepancyLog: []
+        },
+        {
+          ref: "SMP-1002", client: "Sample Client B", type: "Contract dispute",
+          handler: "Sample Fee Earner 2",
+          documents: [
+            { id: 1, docType: "Settlement agreement", counterparty: "Sample Opposing Party Ltd", checkInstructions: true, checkCause: true, verifiedBy: "Sample Fee Earner 2", verifiedAt: daysFromNow(-3), signed: true, signedAt: daysFromNow(-3) }
+          ],
+          discrepancyLog: [
+            { id: 1, at: daysFromNow(-1), text: "Limitation date on file recalculated; original entry used the wrong starting date.", notified: false, notifiedAt: null }
+          ]
+        },
+        {
+          ref: "SMP-1003", client: "Sample Client C", type: "Debt recovery",
+          handler: "Sample Fee Earner 1",
+          documents: [
+            { id: 1, docType: "Standstill agreement", counterparty: "Sample Debtor Co", checkInstructions: true, checkCause: true, verifiedBy: "Sample Fee Earner 1", verifiedAt: daysFromNow(-10), signed: true, signedAt: daysFromNow(-10) }
+          ],
+          discrepancyLog: [
+            { id: 1, at: daysFromNow(-9), text: "Minor address error on correspondence, corrected.", notified: true, notifiedAt: daysFromNow(-9) }
+          ]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function docCleared(d) { return !!(d.checkInstructions && d.checkCause && d.verifiedBy); }
+
+  function matterBadge(m) {
+    var pendingDoc = m.documents.some(function (d) { return !d.signed && !docCleared(d); });
+    var unnotified = m.discrepancyLog.some(function (d) { return !d.notified; });
+    if (pendingDoc || unnotified) return { cls: "attention", label: "Needs attention" };
+    return { cls: "ontrack", label: "On track" };
+  }
+
+  function renderMatters() {
+    var root = document.getElementById("matters-root");
+    if (!data.matters.length) { root.innerHTML = '<p class="empty">No open matters.</p>'; return; }
+    var html = "";
+    data.matters.forEach(function (m, idx) {
+      var badge = matterBadge(m);
+      html += '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + escapeHtml(m.ref) + '</div><div class="matter-meta">' + escapeHtml(m.type) + " &middot; handler: " + escapeHtml(m.handler) + '</div></div><span class="badge ' + badge.cls + '">' + badge.label + "</span></div>";
+
+      html += '<div class="section-label">Limitation-stopping documents</div>';
+      m.documents.forEach(function (d) {
+        var cleared = docCleared(d);
+        html += '<div class="doc-card ' + (!d.signed && !cleared ? "pending" : "") + '"><div class="doc-head"><span class="doc-title">' + escapeHtml(d.docType) + '</span><span class="badge ' + (d.signed ? "cleared" : (cleared ? "cleared" : "attention")) + '">' + (d.signed ? "Signed" : (cleared ? "Cleared to sign" : "Verification pending")) + '</span></div>';
+        html += '<div class="doc-meta">Named counterparty: <b>' + escapeHtml(d.counterparty || "(not entered)") + '</b></div>';
+        html += '<label class="check-row"><input type="checkbox" ' + (d.checkInstructions ? "checked" : "") + ' onchange="__ldv.toggleCheck(' + idx + ',' + d.id + ',\'checkInstructions\')" ' + (d.signed ? "disabled" : "") + '> Counterparty confirmed against client\'s original instructions</label>';
+        html += '<label class="check-row"><input type="checkbox" ' + (d.checkCause ? "checked" : "") + ' onchange="__ldv.toggleCheck(' + idx + ',' + d.id + ',\'checkCause\')" ' + (d.signed ? "disabled" : "") + '> Counterparty confirmed against the underlying cause of action</label>';
+        if (!d.verifiedBy && d.checkInstructions && d.checkCause) {
+          html += '<div class="mini-form"><div class="field"><label>Verified by</label><input type="text" id="verify-name-' + idx + '-' + d.id + '" placeholder="e.g. Sample Fee Earner"></div><button class="fx-btn-ghost" onclick="__ldv.logVerification(' + idx + ',' + d.id + ')">Log verification</button></div>';
+        }
+        if (d.verifiedBy) html += '<div class="verify-line"><span class="ok">Verified by ' + escapeHtml(d.verifiedBy) + " on " + fmtDate(d.verifiedAt) + '</span></div>';
+        html += '<div class="btn-row">';
+        if (!d.signed) html += '<button class="fx-btn-ghost" ' + (cleared ? "" : "disabled") + ' onclick="__ldv.markSigned(' + idx + ',' + d.id + ')">Mark signed</button>';
+        else html += '<span class="verify-line ok">Signed ' + fmtDate(d.signedAt) + '</span>';
+        html += "</div></div>";
+      });
+      html += '<div class="mini-form"><div class="field"><label>Document type</label><select id="doc-type-' + idx + '"><option>Standstill agreement</option><option>Settlement agreement</option><option>Other limitation-stopping document</option></select></div><div class="field"><label>Named counterparty</label><input type="text" id="doc-cp-' + idx + '" placeholder="e.g. Sample Firm Ltd"></div><button class="fx-btn-ghost" onclick="__ldv.addDoc(' + idx + ')">Add document</button></div>';
+
+      html += '<div class="section-label">Discrepancy &amp; error log</div>';
+      if (!m.discrepancyLog.length) html += '<p class="empty">No discrepancies logged.</p>';
+      m.discrepancyLog.slice().reverse().forEach(function (d) {
+        html += '<div class="disc-row">' + fmtDateTime(d.at) + ": " + escapeHtml(d.text) + " &mdash; " + (d.notified ? '<span class="ok">client notified ' + fmtDate(d.notifiedAt) + '</span>' : '<span class="flag">client not yet told</span>') + "</div>";
+      });
+      var lastUnnotified = m.discrepancyLog.filter(function (d) { return !d.notified; })[0];
+      if (lastUnnotified) html += '<div class="btn-row"><button class="fx-btn-ghost" onclick="__ldv.markNotified(' + idx + ')">Mark client notified</button></div>';
+      html += '<div class="mini-form"><div class="field" style="flex:1 1 100%;"><label>Log a discrepancy or error found on file</label><input type="text" id="disc-text-' + idx + '" placeholder="e.g. Wrong party named on correspondence, corrected"></div><button class="fx-btn-ghost" onclick="__ldv.addDiscrepancy(' + idx + ')">Add</button></div>';
+
+      html += "</div>";
+    });
+    root.innerHTML = html;
+  }
+
+  window.__ldv = {
+    toggleCheck: function (idx, id, field) {
+      var d = data.matters[idx].documents.filter(function (x) { return x.id === id; })[0];
+      if (d) d[field] = !d[field];
+      save(); renderMatters();
+    },
+    logVerification: function (idx, id) {
+      var m = data.matters[idx];
+      var d = m.documents.filter(function (x) { return x.id === id; })[0];
+      var name = document.getElementById("verify-name-" + idx + "-" + id).value.trim();
+      if (!name) { alert("Enter the name of who carried out the verification."); return; }
+      if (!(d.checkInstructions && d.checkCause)) { alert("Both checks must be confirmed before verification can be logged."); return; }
+      d.verifiedBy = name; d.verifiedAt = Date.now();
+      save(); renderMatters();
+    },
+    markSigned: function (idx, id) {
+      var d = data.matters[idx].documents.filter(function (x) { return x.id === id; })[0];
+      if (!docCleared(d)) { alert("This document cannot be marked signed until both counterparty checks are confirmed and verification is logged."); return; }
+      d.signed = true; d.signedAt = Date.now();
+      save(); renderMatters();
+    },
+    addDoc: function (idx) {
+      var type = document.getElementById("doc-type-" + idx).value;
+      var cp = document.getElementById("doc-cp-" + idx).value.trim();
+      if (!cp) { alert("Enter the named counterparty."); return; }
+      var m = data.matters[idx];
+      var maxId = m.documents.reduce(function (mx, d) { return Math.max(mx, d.id); }, 0);
+      m.documents.push({ id: maxId + 1, docType: type, counterparty: cp, checkInstructions: false, checkCause: false, verifiedBy: null, verifiedAt: null, signed: false, signedAt: null });
+      save(); renderMatters();
+    },
+    addDiscrepancy: function (idx) {
+      var text = document.getElementById("disc-text-" + idx).value.trim();
+      if (!text) return;
+      var m = data.matters[idx];
+      var maxId = m.discrepancyLog.reduce(function (mx, d) { return Math.max(mx, d.id); }, 0);
+      m.discrepancyLog.push({ id: maxId + 1, at: Date.now(), text: text, notified: false, notifiedAt: null });
+      save(); renderMatters();
+    },
+    markNotified: function (idx) {
+      var m = data.matters[idx];
+      var d = m.discrepancyLog.filter(function (x) { return !x.notified; })[0];
+      if (d) { d.notified = true; d.notifiedAt = Date.now(); }
+      save(); renderMatters();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var type = document.getElementById("f-type").value.trim();
+    var handler = document.getElementById("f-handler").value.trim();
+    if (!client || !type || !handler) { alert("Fill in client name, matter type and case handler."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    data.matters.push({ ref: ref, client: client, type: type, handler: handler, documents: [], discrepancyLog: [] });
+    save(); renderMatters();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset all matters back to the original sample data?")) return;
+    data = defaultData(); save(); renderMatters();
+  });
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var m = data.matters.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!m) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No record found for that matter reference. Please contact us directly.</p></div>'; return; }
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(m.type) + '</h3>';
+    m.documents.forEach(function (d) {
+      var cleared = docCleared(d);
+      html += "<p><b>" + escapeHtml(d.docType) + ":</b> " + (d.signed ? "signed" : (cleared ? "verified, cleared to sign" : "verification in progress")) + "</p>";
+    });
+    var openDisc = m.discrepancyLog.filter(function (d) { return !d.notified; })[0];
+    html += openDisc ? '<p style="color:var(--hot);font-weight:700;">A notice about this matter is pending.</p>' : "<p>No pending notices on this matter.</p>";
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".ldv-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".ldv-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".ldv-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderMatters();
+})();
+</script>
+</body>
+</html>
