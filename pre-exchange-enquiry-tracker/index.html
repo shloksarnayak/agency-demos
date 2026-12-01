@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pre-exchange enquiry tracker template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .pex-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .pex-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .pex-tab.active { background: var(--ink); color: var(--surface); }
+  .pex-view { display: none; }
+  .pex-view.active { display: block; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .mini-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: flex-end; }
+  .mini-form .field { flex: 1 1 10rem; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.cleared { color: var(--good); background: var(--good-bg); }
+  .section-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.9rem 0 0.4rem; font-weight: 700; }
+  .enq-card { border: 1px solid var(--rule-soft); border-radius: 12px; padding: 0.7rem 0.85rem; background: var(--ground); margin-bottom: 0.6rem; }
+  .enq-card.flagged { background: var(--hot-bg); }
+  .enq-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .enq-title { font-size: 0.9rem; font-weight: 660; max-width: 46ch; }
+  .enq-meta { font-size: 0.78rem; color: var(--ink-2); margin-top: 0.15rem; }
+  .enq-response { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.5rem; padding: 0.5rem 0.6rem; border-left: 2px solid var(--rule); background: var(--surface); border-radius: 6px; }
+  .verify-line { font-size: 0.78rem; margin-top: 0.4rem; }
+  .verify-line .ok { color: var(--good); font-weight: 700; }
+  .verify-line .flag { color: var(--hot); font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 460px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .team-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .btn-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+  .btn-row button:disabled { opacity: 0.45; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Pre-exchange enquiry tracker</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">An enquiry raised with the seller's solicitor shouldn't go unanswered until contracts are already exchanged</h1>
+  <p class="fx-lede">Many conveyancing teams track pre-exchange enquiries by email thread and memory: a written enquiry goes out to the seller's solicitor, and if the reply back doesn't actually answer what was asked, nothing stops the file moving toward exchange anyway. This page shows one small, working tool that closes that gap: every enquiry raised is logged against the response actually received, the file is flagged red the moment a response is missing, non-responsive, or doesn't answer what was asked, "ready for exchange" stays blocked while any enquiry stays flagged, and clearing a flag requires a named fee earner to log their own sign-off, creating the audit trail a file can later need.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real firm, the matter list reads from whatever already tracks open files (a case-management system, a spreadsheet, or a fee earner's own diary), and the reference numbers are whatever the firm already uses.</p></div>
+
+  <div class="pex-tabs">
+    <button class="pex-tab active" data-view="office" type="button">Team view</button>
+    <button class="pex-tab" data-view="customer" type="button">Client file check</button>
+  </div>
+
+  <section class="pex-view active" id="view-office">
+    <h2 class="fx-h2" style="margin-top:0;">Open a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field"><label for="f-client">Client name</label><input type="text" id="f-client" placeholder="e.g. Sample Client A"></div>
+      <div class="field"><label for="f-type">Matter type</label><input type="text" id="f-type" placeholder="e.g. Residential purchase conveyancing"></div>
+      <div class="field span2"><label for="f-handler">Fee earner</label><input type="text" id="f-handler" placeholder="e.g. Sample Fee Earner"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add matter</button></div>
+    </form>
+    <p class="team-note">Every fee earner and support staff member sees the same shared file, no separate login or paper diary needed.</p>
+    <h2 class="fx-h2">Open matters</h2>
+    <div id="matters-root"></div>
+    <div class="btn-row"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="pex-view" id="view-customer">
+    <h2 class="fx-h2" style="margin-top:0;">Check a matter</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Matter reference</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. PEX-1003">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check matter</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try PEX-1001, PEX-1002 or PEX-1003 from the team view's sample matters. Shows whether the file is clear to proceed to exchange and how many enquiries are still open, not the full correspondence.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The matter reference is whatever the firm already uses on file.</b> A real build reads from the firm's existing case/file reference instead of inventing a new one.</div>
+      <div class="lim"><b>Judging whether a response actually answers the enquiry stays a fee earner's call.</b> This tool only makes that judgment mandatory and logged, with a name attached, instead of the file moving forward on an assumption that a reply counted as an answer.</div>
+      <div class="lim"><b>The enquiry text and response text are typed in here for the demo.</b> A real build can pull them from the firm's existing email system or case-management notes instead of manual re-entry.</div>
+      <div class="lim"><b>Scoped narrowly on purpose.</b> This tool covers logging a pre-exchange enquiry raised with a seller's solicitor, the response received against it, and the sign-off needed to clear an unresolved one, only. It does not give legal advice, touch billing, or replace the firm's own case-management system.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional matter and client data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "pex_template_v1";
+  var SEQ_START = 1003;
+  var REF_PREFIX = "PEX-";
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+
+  function defaultData() {
+    return {
+      seq: SEQ_START,
+      matters: [
+        {
+          ref: "PEX-1001", client: "Sample Client A", type: "Residential purchase conveyancing",
+          handler: "Sample Fee Earner 1", readyForExchange: false, readyBy: null, readyAt: null,
+          enquiries: [
+            { id: 1, text: "Please confirm whether the rear extension has planning permission and building regulations consent.", raisedTo: "Sample Seller's Solicitor Ltd", raisedAt: daysFromNow(-1), response: null, respondedAt: null, status: "awaiting_response", clearedBy: null, clearedAt: null }
+          ]
+        },
+        {
+          ref: "PEX-1002", client: "Sample Client B", type: "Residential purchase conveyancing",
+          handler: "Sample Fee Earner 2", readyForExchange: false, readyBy: null, readyAt: null,
+          enquiries: [
+            { id: 1, text: "Please provide evidence of planning permission and building regulations consent for the loft conversion.", raisedTo: "Sample Seller's Solicitor Ltd", raisedAt: daysFromNow(-9),
+              response: "Please find enclosed a Certificate of Lawful Use relating to the property's use as a single dwelling, dated 2004.", respondedAt: daysFromNow(-5), status: "unresolved", clearedBy: null, clearedAt: null }
+          ]
+        },
+        {
+          ref: "PEX-1003", client: "Sample Client C", type: "Residential purchase conveyancing",
+          handler: "Sample Fee Earner 1", readyForExchange: true, readyBy: "Sample Fee Earner 1", readyAt: daysFromNow(-1),
+          enquiries: [
+            { id: 1, text: "Please confirm the boundary fence shown on the plan matches the title.", raisedTo: "Sample Seller's Solicitor Ltd", raisedAt: daysFromNow(-10),
+              response: "Confirmed, the fence line shown matches the registered title plan.", respondedAt: daysFromNow(-8), status: "answered", clearedBy: null, clearedAt: null }
+          ]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function blocking(e) { return e.status === "awaiting_response" || e.status === "awaiting_review" || e.status === "unresolved"; }
+  function matterBlocked(m) { return m.enquiries.some(blocking); }
+
+  function enquiryBadge(e) {
+    if (e.status === "awaiting_response") return { cls: "ontrack", label: "Awaiting response" };
+    if (e.status === "awaiting_review") return { cls: "ontrack", label: "Response logged, awaiting review" };
+    if (e.status === "answered") return { cls: "cleared", label: "Answered" };
+    if (e.status === "unresolved") return { cls: "attention", label: "Unresolved, flagged" };
+    return { cls: "cleared", label: "Cleared by sign-off" };
+  }
+
+  function matterBadge(m) {
+    if (matterBlocked(m)) return { cls: "attention", label: "Blocked: unresolved enquiry" };
+    if (m.readyForExchange) return { cls: "cleared", label: "Ready for exchange" };
+    return { cls: "ontrack", label: "Clear to confirm exchange" };
+  }
+
+  function renderMatters() {
+    var root = document.getElementById("matters-root");
+    if (!data.matters.length) { root.innerHTML = '<p class="empty">No open matters.</p>'; return; }
+    var html = "";
+    data.matters.forEach(function (m, idx) {
+      var badge = matterBadge(m);
+      html += '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + escapeHtml(m.ref) + '</div><div class="matter-meta">' + escapeHtml(m.type) + " &middot; fee earner: " + escapeHtml(m.handler) + '</div></div><span class="badge ' + badge.cls + '">' + badge.label + "</span></div>";
+
+      html += '<div class="section-label">Pre-exchange enquiries</div>';
+      m.enquiries.forEach(function (e) {
+        var eb = enquiryBadge(e);
+        html += '<div class="enq-card ' + (e.status === "unresolved" ? "flagged" : "") + '"><div class="enq-head"><span class="enq-title">' + escapeHtml(e.text) + '</span><span class="badge ' + eb.cls + '">' + eb.label + "</span></div>";
+        html += '<div class="enq-meta">Raised with ' + escapeHtml(e.raisedTo) + " on " + fmtDate(e.raisedAt) + "</div>";
+        if (e.response) html += '<div class="enq-response">Response received ' + fmtDate(e.respondedAt) + ": " + escapeHtml(e.response) + "</div>";
+
+        if (e.status === "awaiting_response") {
+          html += '<div class="mini-form"><div class="field" style="flex:1 1 100%;"><label>Log the response received</label><textarea rows="2" id="resp-text-' + idx + '-' + e.id + '" placeholder="Paste or type the seller\'s solicitor\'s reply"></textarea></div><button class="fx-btn-ghost" onclick="__pex.logResponse(' + idx + ',' + e.id + ')">Log response</button><button class="fx-btn-ghost" onclick="__pex.flagNoResponse(' + idx + ',' + e.id + ')">No response received, flag unresolved</button></div>';
+        }
+        if (e.status === "awaiting_review") {
+          html += '<div class="btn-row"><button class="fx-btn-ghost" onclick="__pex.markAnswered(' + idx + ',' + e.id + ')">This answers what was asked</button><button class="fx-btn-ghost" onclick="__pex.markUnresolved(' + idx + ',' + e.id + ')">This does not answer what was asked</button></div>';
+        }
+        if (e.status === "unresolved") {
+          html += '<div class="mini-form"><div class="field"><label>Cleared by (fee earner name)</label><input type="text" id="clear-name-' + idx + '-' + e.id + '" placeholder="e.g. Sample Fee Earner"></div><button class="fx-btn-ghost" onclick="__pex.clearFlag(' + idx + ',' + e.id + ')">Log sign-off and clear flag</button></div>';
+        }
+        if (e.clearedBy) html += '<div class="verify-line"><span class="flag">Cleared by sign-off:</span> ' + escapeHtml(e.clearedBy) + " on " + fmtDate(e.clearedAt) + "</div>";
+        html += "</div>";
+      });
+      html += '<div class="mini-form"><div class="field" style="flex:1 1 100%;"><label>Raise a new enquiry</label><input type="text" id="enq-text-' + idx + '" placeholder="e.g. Please confirm planning permission for the rear extension"></div><div class="field"><label>Raised with</label><input type="text" id="enq-to-' + idx + '" placeholder="e.g. Sample Seller\'s Solicitor Ltd"></div><button class="fx-btn-ghost" onclick="__pex.addEnquiry(' + idx + ')">Add enquiry</button></div>';
+
+      html += '<div class="btn-row">';
+      if (m.readyForExchange) html += '<span class="verify-line ok">Marked ready for exchange by ' + escapeHtml(m.readyBy) + " on " + fmtDate(m.readyAt) + "</span>";
+      else {
+        html += '<div class="field" style="flex:1 1 10rem;"><label>Marked ready by</label><input type="text" id="ready-name-' + idx + '"></div>';
+        html += '<button class="fx-btn-ghost" ' + (matterBlocked(m) ? "disabled" : "") + ' onclick="__pex.markReady(' + idx + ')">Mark ready for exchange</button>';
+      }
+      html += "</div>";
+
+      html += "</div>";
+    });
+    root.innerHTML = html;
+  }
+
+  window.__pex = {
+    logResponse: function (idx, id) {
+      var m = data.matters[idx];
+      var e = m.enquiries.filter(function (x) { return x.id === id; })[0];
+      var text = document.getElementById("resp-text-" + idx + "-" + id).value.trim();
+      if (!text) { alert("Enter the response received before logging it."); return; }
+      e.response = text; e.respondedAt = Date.now(); e.status = "awaiting_review";
+      save(); renderMatters();
+    },
+    flagNoResponse: function (idx, id) {
+      var m = data.matters[idx];
+      var e = m.enquiries.filter(function (x) { return x.id === id; })[0];
+      e.response = null; e.respondedAt = null; e.status = "unresolved";
+      if (m.readyForExchange) { m.readyForExchange = false; m.readyBy = null; m.readyAt = null; }
+      save(); renderMatters();
+    },
+    markAnswered: function (idx, id) {
+      var e = data.matters[idx].enquiries.filter(function (x) { return x.id === id; })[0];
+      e.status = "answered";
+      save(); renderMatters();
+    },
+    markUnresolved: function (idx, id) {
+      var m = data.matters[idx];
+      var e = m.enquiries.filter(function (x) { return x.id === id; })[0];
+      e.status = "unresolved";
+      if (m.readyForExchange) { m.readyForExchange = false; m.readyBy = null; m.readyAt = null; }
+      save(); renderMatters();
+    },
+    clearFlag: function (idx, id) {
+      var e = data.matters[idx].enquiries.filter(function (x) { return x.id === id; })[0];
+      var name = document.getElementById("clear-name-" + idx + "-" + id).value.trim();
+      if (!name) { alert("Enter the name of the fee earner signing off on this."); return; }
+      e.status = "cleared"; e.clearedBy = name; e.clearedAt = Date.now();
+      save(); renderMatters();
+    },
+    addEnquiry: function (idx) {
+      var m = data.matters[idx];
+      var text = document.getElementById("enq-text-" + idx).value.trim();
+      var to = document.getElementById("enq-to-" + idx).value.trim();
+      if (!text || !to) { alert("Enter both the enquiry text and who it was raised with."); return; }
+      var maxId = m.enquiries.reduce(function (mx, e) { return Math.max(mx, e.id); }, 0);
+      m.enquiries.push({ id: maxId + 1, text: text, raisedTo: to, raisedAt: Date.now(), response: null, respondedAt: null, status: "awaiting_response", clearedBy: null, clearedAt: null });
+      if (m.readyForExchange) { m.readyForExchange = false; m.readyBy = null; m.readyAt = null; }
+      save(); renderMatters();
+    },
+    markReady: function (idx) {
+      var m = data.matters[idx];
+      if (matterBlocked(m)) { alert("This file cannot be marked ready for exchange while an enquiry is still open or flagged unresolved."); return; }
+      var name = document.getElementById("ready-name-" + idx).value.trim();
+      if (!name) { alert("Enter the name of who is marking this file ready for exchange."); return; }
+      m.readyForExchange = true; m.readyBy = name; m.readyAt = Date.now();
+      save(); renderMatters();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var type = document.getElementById("f-type").value.trim();
+    var handler = document.getElementById("f-handler").value.trim();
+    if (!client || !type || !handler) { alert("Fill in client name, matter type and fee earner."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    data.matters.push({ ref: ref, client: client, type: type, handler: handler, readyForExchange: false, readyBy: null, readyAt: null, enquiries: [] });
+    save(); renderMatters();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset all matters back to the original sample data?")) return;
+    data = defaultData(); save(); renderMatters();
+  });
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var m = data.matters.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!m) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No record found for that matter reference. Please contact us directly.</p></div>'; return; }
+    var openCount = m.enquiries.filter(blocking).length;
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(m.type) + '</h3>';
+    html += m.readyForExchange ? "<p>This file is clear to proceed to exchange.</p>" : "<p>This file is not yet clear to proceed to exchange.</p>";
+    html += openCount ? '<p style="color:var(--hot);font-weight:700;">' + openCount + " enquir" + (openCount === 1 ? "y" : "ies") + " still open.</p>" : "<p>No enquiries currently open.</p>";
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".pex-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".pex-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".pex-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderMatters();
+})();
+</script>
+</body>
+</html>
