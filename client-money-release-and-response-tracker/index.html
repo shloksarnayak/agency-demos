@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Client-money release and response tracker template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .cmr-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .cmr-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .cmr-tab.active { background: var(--ink); color: var(--surface); }
+  .cmr-view { display: none; }
+  .cmr-view.active { display: block; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .mini-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: flex-end; }
+  .mini-form .field { flex: 1 1 10rem; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.cleared { color: var(--good); background: var(--good-bg); }
+  .section-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.9rem 0 0.4rem; font-weight: 700; }
+  .money-row { font-size: 0.85rem; color: var(--ink-2); padding: 0.3rem 0; border-top: 1px solid var(--rule-soft); }
+  .corr-card { border: 1px solid var(--rule-soft); border-radius: 12px; padding: 0.7rem 0.85rem; background: var(--ground); margin-bottom: 0.6rem; }
+  .corr-card.overdue { background: var(--hot-bg); }
+  .corr-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+  .corr-title { font-size: 0.9rem; font-weight: 660; }
+  .corr-meta { font-size: 0.78rem; color: var(--ink-2); margin-top: 0.15rem; }
+  .resp-line { font-size: 0.78rem; margin-top: 0.4rem; }
+  .resp-line .ok { color: var(--good); font-weight: 700; }
+  .resp-line .flag { color: var(--hot); font-weight: 700; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .queue-row { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; border-top: 1px solid var(--rule-soft); padding: 0.55rem 0; font-size: 0.88rem; }
+  .queue-row:first-child { border-top: none; }
+  .queue-days { font-family: var(--mono); font-size: 0.72rem; font-weight: 750; color: var(--hot); white-space: nowrap; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .btn-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Client-money release and response tracker</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">Money with no lawful reason left to hold it should never sit unnoticed, and a request should never go unanswered by accident</h1>
+  <p class="fx-lede">A firm holding client money on behalf of an estate, trust, or similar matter eventually reaches a point where no lawful reason remains to keep it, a bill has been issued, a claim has closed, administration is complete. Without a system that actively flags that moment, it can sit for months, found only by chance or a complaint. Separately, a third party such as an administrator, beneficiary, or executor sends a request for information, and without a shared queue, it can go unanswered simply because no one person owned it. This page shows a small, working tool that closes both gaps: every client-money receipt tracked against its matter's stage, with an open release flag the moment no lawful reason remains to hold it, visible to the fee earner and a supervisor until release is logged by name; and every incoming information request logged with a response-due window that turns red the moment it runs over, on a queue both the fee earner and a supervisor can see.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real firm, the matter reference, fee earner names, and response window all come from the firm's own existing records and procedures, not from this page.</p></div>
+
+  <div class="cmr-tabs">
+    <button class="cmr-tab active" data-view="fee" type="button">Fee earner view</button>
+    <button class="cmr-tab" data-view="supervisor" type="button">Supervisor queue</button>
+  </div>
+
+  <section class="cmr-view active" id="view-fee">
+    <h2 class="fx-h2" style="margin-top:0;">Open a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field"><label for="f-client">Estate / client label</label><input type="text" id="f-client" placeholder="e.g. Sample Estate D"></div>
+      <div class="field"><label for="f-handler">Fee earner</label><input type="text" id="f-handler" placeholder="e.g. Sample Fee Earner"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add matter</button></div>
+    </form>
+    <h2 class="fx-h2">Open matters</h2>
+    <div id="matters-root"></div>
+    <div class="btn-row"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="cmr-view" id="view-supervisor">
+    <h2 class="fx-h2" style="margin-top:0;">Release flags currently open</h2>
+    <div id="release-queue-root"></div>
+    <h2 class="fx-h2" style="margin-top:1.8rem;">Correspondence overdue</h2>
+    <div id="corr-queue-root"></div>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>This is a bridge, not a replacement.</b> It sits alongside whatever case- or accounts-management system a firm already runs, and only needs to surface two signals: money with no lawful reason left to hold it, and a request that has run past its answer window.</div>
+      <div class="lim"><b>Release and response are deliberate, named actions.</b> The tool raises the flag automatically; a person still decides when money is actually released or a request actually answered, and that decision is attributed to a name.</div>
+      <div class="lim"><b>The response window is whatever the firm already uses.</b> Ten working days is shown here only for illustration.</div>
+      <div class="lim"><b>See it built for a real business: <a href="examples/hawkins-ryan/">Hawkins Ryan LLP</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional client and estate data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "cmr_template_generic_v1";
+  var SEQ_START = 1003;
+  var REF_PREFIX = "CMR-";
+  var RESPONSE_WINDOW_DAYS = 10;
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+  function fmtMoney(n) { return "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function daysSince(ts) { return Math.max(0, Math.floor((Date.now() - ts) / 86400000)); }
+
+  function defaultData() {
+    return {
+      seq: SEQ_START,
+      matters: [
+        {
+          ref: "CMR-1001", client: "Sample Estate A", handler: "Sample Fee Earner 1",
+          stage: "ready", flagStartedAt: daysFromNow(-6), releasedAt: null, releasedBy: null,
+          moneyEvents: [ { id: 1, amount: 18250.00, receivedAt: daysFromNow(-140), note: "Funds received into client account, administration now complete." } ],
+          correspondence: [ { id: 1, from: "Estate administrator", subject: "Confirmation of funds received", receivedAt: daysFromNow(-40), respondedAt: daysFromNow(-37), respondedBy: "Sample Fee Earner 1" } ]
+        },
+        {
+          ref: "CMR-1002", client: "Sample Estate B", handler: "Sample Fee Earner 2",
+          stage: "progress", flagStartedAt: null, releasedAt: null, releasedBy: null,
+          moneyEvents: [ { id: 1, amount: 6400.00, receivedAt: daysFromNow(-50), note: "Partial distribution funds received, administration still open." } ],
+          correspondence: [ { id: 1, from: "Beneficiary", subject: "Request for an update on timeline", receivedAt: daysFromNow(-18), respondedAt: null, respondedBy: null } ]
+        },
+        {
+          ref: "CMR-1003", client: "Sample Estate C", handler: "Sample Fee Earner 1",
+          stage: "released", flagStartedAt: daysFromNow(-15), releasedAt: daysFromNow(-13), releasedBy: "Sample Fee Earner 1",
+          moneyEvents: [ { id: 1, amount: 4100.00, receivedAt: daysFromNow(-90), note: "Residual balance held pending final distribution." } ],
+          correspondence: [ { id: 1, from: "Executor", subject: "Confirmation before final distribution", receivedAt: daysFromNow(-7), respondedAt: daysFromNow(-5), respondedBy: "Sample Fee Earner 1" } ]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function corrOverdue(c) { return !c.respondedAt && daysSince(c.receivedAt) > RESPONSE_WINDOW_DAYS; }
+
+  function matterBadge(m) {
+    var flagOpen = m.stage === "ready";
+    var overdue = m.correspondence.some(corrOverdue);
+    if (flagOpen || overdue) return { cls: "attention", label: "Needs attention" };
+    return { cls: "ontrack", label: "On track" };
+  }
+
+  function stageLabel(s) {
+    if (s === "progress") return "Administration in progress";
+    if (s === "ready") return "Ready for release, no lawful reason left to hold";
+    return "Released";
+  }
+
+  function renderMatters() {
+    var root = document.getElementById("matters-root");
+    if (!data.matters.length) { root.innerHTML = '<p class="empty">No open matters.</p>'; return; }
+    var html = "";
+    data.matters.forEach(function (m, idx) {
+      var badge = matterBadge(m);
+      html += '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + escapeHtml(m.ref) + '</div><div class="matter-meta">Fee earner: ' + escapeHtml(m.handler) + '</div></div><span class="badge ' + badge.cls + '">' + badge.label + "</span></div>";
+
+      html += '<div class="section-label">Stage</div>';
+      html += '<select ' + (m.stage === "released" ? "disabled" : "") + ' onchange="__cmr.setStage(' + idx + ', this.value)">';
+      ["progress", "ready", "released"].forEach(function (s) {
+        if (s === "released" && m.stage !== "released") return;
+        html += '<option value="' + s + '" ' + (m.stage === s ? "selected" : "") + '>' + stageLabel(s) + "</option>";
+      });
+      html += "</select>";
+      if (m.stage === "ready") {
+        html += '<div class="resp-line"><span class="flag">Release due, open ' + daysSince(m.flagStartedAt) + ' day(s)</span></div>';
+        html += '<div class="mini-form"><div class="field"><label>Released by</label><input type="text" id="release-name-' + idx + '" placeholder="e.g. Sample Fee Earner"></div><button class="fx-btn-ghost" onclick="__cmr.logRelease(' + idx + ')">Log release</button></div>';
+      }
+      if (m.stage === "released") {
+        html += '<div class="resp-line"><span class="ok">Released by ' + escapeHtml(m.releasedBy) + " on " + fmtDate(m.releasedAt) + '</span></div>';
+      }
+
+      html += '<div class="section-label">Client money on this matter</div>';
+      m.moneyEvents.forEach(function (ev) {
+        html += '<div class="money-row">' + fmtDate(ev.receivedAt) + ": " + fmtMoney(ev.amount) + " received &ndash; " + escapeHtml(ev.note) + "</div>";
+      });
+
+      html += '<div class="section-label">Third-party correspondence</div>';
+      if (!m.correspondence.length) html += '<p class="empty">No requests logged.</p>';
+      m.correspondence.forEach(function (c) {
+        var overdue = corrOverdue(c);
+        html += '<div class="corr-card ' + (overdue ? "overdue" : "") + '"><div class="corr-head"><span class="corr-title">' + escapeHtml(c.subject) + '</span><span class="badge ' + (c.respondedAt ? "cleared" : (overdue ? "attention" : "ontrack")) + '">' + (c.respondedAt ? "Responded" : (overdue ? "Overdue" : "Within window")) + '</span></div>';
+        html += '<div class="corr-meta">From: ' + escapeHtml(c.from) + " &middot; received " + fmtDate(c.receivedAt) + '</div>';
+        if (c.respondedAt) html += '<div class="resp-line"><span class="ok">Responded by ' + escapeHtml(c.respondedBy) + " on " + fmtDate(c.respondedAt) + '</span></div>';
+        else if (overdue) html += '<div class="resp-line"><span class="flag">' + (daysSince(c.receivedAt) - RESPONSE_WINDOW_DAYS) + ' day(s) past the ' + RESPONSE_WINDOW_DAYS + '-working-day window</span></div>';
+        if (!c.respondedAt) html += '<div class="btn-row"><div class="field" style="flex:1 1 10rem;"><input type="text" id="resp-name-' + idx + '-' + c.id + '" placeholder="Responded by"></div><button class="fx-btn-ghost" onclick="__cmr.markResponded(' + idx + ',' + c.id + ')">Mark responded</button></div>';
+        html += "</div>";
+      });
+      html += '<div class="mini-form"><div class="field"><label>From</label><select id="corr-from-' + idx + '"><option>Estate administrator</option><option>Beneficiary</option><option>Executor</option><option>Other third party</option></select></div><div class="field" style="flex:2 1 14rem;"><label>Subject</label><input type="text" id="corr-subj-' + idx + '" placeholder="e.g. Request for an update"></div><button class="fx-btn-ghost" onclick="__cmr.addCorrespondence(' + idx + ')">Log request</button></div>';
+
+      html += "</div>";
+    });
+    root.innerHTML = html;
+  }
+
+  function renderQueues() {
+    var relRoot = document.getElementById("release-queue-root");
+    var open = data.matters.filter(function (m) { return m.stage === "ready"; }).slice().sort(function (a, b) { return a.flagStartedAt - b.flagStartedAt; });
+    if (!open.length) relRoot.innerHTML = '<p class="empty">No release flags currently open.</p>';
+    else {
+      var rh = "";
+      open.forEach(function (m) {
+        rh += '<div class="queue-row"><span>' + escapeHtml(m.client) + " &middot; " + escapeHtml(m.ref) + " &middot; fee earner: " + escapeHtml(m.handler) + '</span><span class="queue-days">open ' + daysSince(m.flagStartedAt) + " day(s)</span></div>";
+      });
+      relRoot.innerHTML = rh;
+    }
+
+    var corrRoot = document.getElementById("corr-queue-root");
+    var overdueList = [];
+    data.matters.forEach(function (m) {
+      m.correspondence.forEach(function (c) {
+        if (corrOverdue(c)) overdueList.push({ matter: m, corr: c });
+      });
+    });
+    overdueList.sort(function (a, b) { return a.corr.receivedAt - b.corr.receivedAt; });
+    if (!overdueList.length) corrRoot.innerHTML = '<p class="empty">No correspondence currently overdue.</p>';
+    else {
+      var ch = "";
+      overdueList.forEach(function (x) {
+        ch += '<div class="queue-row"><span>' + escapeHtml(x.matter.client) + " &middot; " + escapeHtml(x.corr.subject) + " &middot; from: " + escapeHtml(x.corr.from) + '</span><span class="queue-days">' + (daysSince(x.corr.receivedAt) - RESPONSE_WINDOW_DAYS) + " day(s) overdue</span></div>";
+      });
+      corrRoot.innerHTML = ch;
+    }
+  }
+
+  function renderAll() { renderMatters(); renderQueues(); }
+
+  window.__cmr = {
+    setStage: function (idx, value) {
+      var m = data.matters[idx];
+      if (value === "ready" && m.stage !== "ready") m.flagStartedAt = Date.now();
+      m.stage = value;
+      save(); renderAll();
+    },
+    logRelease: function (idx) {
+      var m = data.matters[idx];
+      var name = document.getElementById("release-name-" + idx).value.trim();
+      if (!name) { alert("Enter the name of who is logging the release."); return; }
+      m.stage = "released"; m.releasedBy = name; m.releasedAt = Date.now();
+      save(); renderAll();
+    },
+    addCorrespondence: function (idx) {
+      var from = document.getElementById("corr-from-" + idx).value;
+      var subject = document.getElementById("corr-subj-" + idx).value.trim();
+      if (!subject) { alert("Enter a subject for the request."); return; }
+      var m = data.matters[idx];
+      var maxId = m.correspondence.reduce(function (mx, c) { return Math.max(mx, c.id); }, 0);
+      m.correspondence.push({ id: maxId + 1, from: from, subject: subject, receivedAt: Date.now(), respondedAt: null, respondedBy: null });
+      save(); renderAll();
+    },
+    markResponded: function (idx, id) {
+      var m = data.matters[idx];
+      var c = m.correspondence.filter(function (x) { return x.id === id; })[0];
+      var name = document.getElementById("resp-name-" + idx + "-" + id).value.trim();
+      if (!name) { alert("Enter the name of who is responding."); return; }
+      if (c) { c.respondedAt = Date.now(); c.respondedBy = name; }
+      save(); renderAll();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var handler = document.getElementById("f-handler").value.trim();
+    if (!client || !handler) { alert("Fill in the estate/client label and fee earner."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    data.matters.push({ ref: ref, client: client, handler: handler, stage: "progress", flagStartedAt: null, releasedAt: null, releasedBy: null, moneyEvents: [], correspondence: [], notes: [] });
+    save(); renderAll();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset all matters back to the original sample data?")) return;
+    data = defaultData(); save(); renderAll();
+  });
+
+  document.querySelectorAll(".cmr-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".cmr-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".cmr-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
