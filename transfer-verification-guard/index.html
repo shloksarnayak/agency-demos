@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f2e8">
+<title>Management-transition transfer-verification guard template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .tvg-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .tvg-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .tvg-tab.active { background: var(--ink); color: var(--surface); }
+  .tvg-view { display: none; }
+  .tvg-view.active { display: block; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input[type="text"], .field input[type="number"], .field select {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.1rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .rate-note { font-size: 0.74rem; color: var(--muted); margin-top: -0.35rem; }
+  .line-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--shadow-sm); margin-bottom: 0.85rem; }
+  .line-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .line-title { font-weight: 660; }
+  .line-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.open { color: var(--hot); background: var(--hot-bg); }
+  .badge.cleared { color: var(--good); background: var(--good-bg); }
+  .badge.normal { color: var(--muted); background: var(--surface-2); }
+  .claim-block { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px dashed var(--rule); font-size: 0.86rem; color: var(--ink-2); }
+  .claim-block b { color: var(--ink); }
+  .suppressed-note { color: var(--hot); font-weight: 700; margin-top: 0.4rem; font-size: 0.84rem; }
+  .applied-note { color: var(--brand); font-weight: 700; margin-top: 0.4rem; font-size: 0.84rem; }
+  .log { margin-top: 0.7rem; padding-top: 0.6rem; border-top: 1px solid var(--rule-soft); }
+  .log-entry { font-size: 0.78rem; color: var(--ink-2); padding: 0.15rem 0; }
+  .log-entry .tag { font-family: var(--mono); font-size: 0.6rem; color: var(--brand); margin-right: 0.4rem; }
+  .clear-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.7rem; }
+  .clear-row input[type="text"], .clear-row select { font: inherit; font-size: 0.85rem; padding: 0.4rem 0.55rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); }
+  .internal-note { font-size: 0.76rem; color: var(--muted); font-style: italic; margin-top: 0.5rem; }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .reset-row { margin-top: 1.3rem; display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 480px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Management-transition transfer-verification guard</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">An unverified claim shouldn't be the thing a late fee runs on autopilot against</h1>
+  <p class="fx-lede">When a property manager takes over a unit from a departing management company, a tenant or owner sometimes claims a fund, prepaid rent, a security deposit, a pet fee, was already handed to the prior manager. If that claim is never tracked down, the new manager's own billing system has no way to know it's open, and automatic late-fee or NSF logic keeps charging against a balance the tenant believes is already paid. This page shows one small, working tool that closes that gap: any claimed prior-manager transfer gets logged as an open flag on that exact ledger line the moment it's reported, automatic late-fee escalation is suppressed on that specific line while the flag stays open, and a named staff member has to log a sign-off, confirming receipt from the prior firm or resolving the discrepancy directly with the tenant, before the flag clears and normal billing resumes.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real business, the ledger lines read from whatever property-management or accounting platform already tracks balances and charges, it does not replace that system, it sits in front of the automatic late-fee/NSF step and gates it on a per-line basis.</p></div>
+
+  <div class="tvg-tabs">
+    <button class="tvg-tab active" data-view="ledger" type="button">Staff: transition ledger</button>
+    <button class="tvg-tab" data-view="lookup" type="button">Tenant lookup</button>
+  </div>
+
+  <section class="tvg-view active" id="view-ledger">
+    <h2 class="fx-h2" style="margin-top:0;">Log a claimed prior-manager transfer</h2>
+    <form id="claim-form" class="form-grid">
+      <div class="field span2"><label for="f-tenant">Tenant / unit label</label><input type="text" id="f-tenant" placeholder="e.g. Sample Tenant, Unit 9"></div>
+      <div class="field"><label for="f-type">Fund type</label><select id="f-type"><option value="Prepaid rent">Prepaid rent</option><option value="Security deposit">Security deposit</option><option value="Pet fee">Pet fee</option></select></div>
+      <div class="field"><label for="f-amount">Amount claimed ($)</label><input type="number" id="f-amount" min="0" step="1" placeholder="e.g. 500"></div>
+      <div class="field"><label for="f-prior">Claimed paid to (prior manager)</label><input type="text" id="f-prior" placeholder="e.g. Sample Prior Management Co."></div>
+      <div class="field"><label for="f-dayslate">Days already past due on this line</label><input type="number" id="f-dayslate" min="0" step="1" value="0"></div>
+      <div class="rate-note span2">In production this logs automatically the moment a tenant or owner reports the claim, from whatever intake channel the business already uses (a form, a call note, an email).</div>
+    </form>
+    <div><button id="claim-btn" class="fx-btn" type="button">Log claim &amp; open flag</button></div>
+
+    <h2 class="fx-h2" style="margin-top:1.8rem;">Transition ledger</h2>
+    <p style="color:var(--ink-2); font-size:0.9rem; max-width:70ch;">An open flag suppresses automatic late-fee escalation on that line only. Everything else on the ledger keeps billing normally.</p>
+    <div id="ledger-root"></div>
+    <div class="reset-row">
+      <button class="fx-btn-ghost" id="run-check-btn">Run month-end late-fee check</button>
+      <button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button>
+    </div>
+  </section>
+
+  <section class="tvg-view" id="view-lookup">
+    <h2 class="fx-h2" style="margin-top:0;">Tenant: check a claimed transfer</h2>
+    <div class="lookup-box">
+      <label for="lookup-id">Ledger line reference</label>
+      <input type="text" id="lookup-id" placeholder="e.g. TVG-1001">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check status</button></div>
+      <div id="lookup-result" style="margin-top:1rem;"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>This sits in front of the billing system, not inside it.</b> A real build reads tenant and balance data from whatever property-management platform the business already runs, and only adds the flag-and-gate step in front of its late-fee logic, nothing about the underlying accounting changes.</div>
+      <div class="lim"><b>Two sign-off paths, not one.</b> A flag clears either when the prior manager confirms the transfer actually happened, or when the discrepancy is resolved directly with the tenant, each one named and timestamped, so there's always a record of which path closed it and who closed it.</div>
+      <div class="lim"><b>Suppression is per-line, not per-tenant.</b> Only the specific claimed fund stays protected from automatic escalation; every other balance on the same tenant's account keeps billing exactly as normal.</div>
+      <div class="lim"><b>See it built for a real business:</b> <a href="examples/premier-rpm/">Premier Rental Property Management</a>.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional tenant and ledger data on this page, not connected to any live property-management system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "tvg_template_generic_v1";
+  var GRACE_DAYS = 5;
+  var LATE_FEE = 75;
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtMoney(n) { return "$" + n.toFixed(2); }
+  function daysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); d.setHours(9, 0, 0, 0); return d.getTime(); }
+  function fmtDateTime(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); }
+
+  var nextNum = 1001;
+  function nextId() { return "TVG-" + (nextNum++); }
+
+  function makeLine(opts) {
+    return {
+      id: opts.id || nextId(),
+      tenant: opts.tenant,
+      balance: opts.balance,
+      daysLate: opts.daysLate || 0,
+      lateFeeTotal: 0,
+      transfer: opts.transfer || null,
+      log: opts.log || []
+    };
+  }
+
+  function defaultData() {
+    var l1 = makeLine({
+      id: "TVG-1001", tenant: "Sample Tenant A, Unit 14", balance: 1450, daysLate: 9,
+      transfer: { type: "Prepaid rent", amount: 1450, prior: "Sample Prior Management Co.", claimedAt: daysAgo(9), status: "open", clearedBy: null, clearedNote: null, clearedAt: null },
+      log: [{ at: daysAgo(9), text: "Claim logged at transition intake, flag opened." }]
+    });
+    var l2 = makeLine({
+      id: "TVG-1002", tenant: "Sample Tenant B, Unit 7", balance: 300, daysLate: 6,
+      transfer: { type: "Pet fee", amount: 300, prior: "Sample Prior Management Co.", claimedAt: daysAgo(14), status: "cleared-confirmed", clearedBy: "J. Rivera, Property Coordinator", clearedNote: "Prior manager's own transfer ledger confirmed receipt of the pet fee on handover.", clearedAt: daysAgo(2) },
+      log: [{ at: daysAgo(14), text: "Claim logged at transition intake, flag opened." }, { at: daysAgo(2), text: "Flag cleared: confirmed received from prior firm, by J. Rivera, Property Coordinator." }]
+    });
+    var l3 = makeLine({
+      id: "TVG-1003", tenant: "Sample Tenant C, Unit 22", balance: 900, daysLate: 0,
+      transfer: { type: "Security deposit", amount: 900, prior: "Sample Prior Management Co.", claimedAt: daysAgo(20), status: "cleared-resolved", clearedBy: "M. Ortiz, Property Coordinator", clearedNote: "No record found with the prior firm; tenant provided a canceled-check image, discrepancy resolved directly with the tenant.", clearedAt: daysAgo(5) },
+      log: [{ at: daysAgo(20), text: "Claim logged at transition intake, flag opened." }, { at: daysAgo(5), text: "Flag cleared: resolved discrepancy with tenant, by M. Ortiz, Property Coordinator." }]
+    });
+    var l4 = makeLine({
+      id: "TVG-1004", tenant: "Sample Tenant D, Unit 3", balance: 640, daysLate: 8,
+      transfer: null,
+      log: []
+    });
+    return { lines: [l1, l2, l3, l4] };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function lineStatus(line) {
+    if (!line.transfer) return { cls: "normal", label: "No claimed transfer" };
+    if (line.transfer.status === "open") return { cls: "open", label: "UNVERIFIED TRANSFER: late fee suppressed" };
+    return { cls: "cleared", label: "Cleared: normal billing resumed" };
+  }
+
+  function renderLedger() {
+    var root = document.getElementById("ledger-root");
+    if (!data.lines.length) { root.innerHTML = '<p class="empty">No ledger lines yet.</p>'; return; }
+    var html = "";
+    data.lines.forEach(function (line) {
+      var st = lineStatus(line);
+      html += '<div class="line-card"><div class="line-head"><div><div class="line-title">' + escapeHtml(line.tenant) + '</div><div class="line-meta">' + line.id + " &middot; balance " + fmtMoney(line.balance) + ", " + line.daysLate + " day(s) past due</div></div><span class=\"badge " + st.cls + '">' + st.label + "</span></div>";
+
+      if (line.transfer) {
+        html += '<div class="claim-block"><b>Claimed:</b> ' + fmtMoney(line.transfer.amount) + " " + escapeHtml(line.transfer.type.toLowerCase()) + " paid to " + escapeHtml(line.transfer.prior) + " on " + fmtDateTime(line.transfer.claimedAt) + "</div>";
+        if (line.transfer.status !== "open") {
+          html += '<div class="claim-block"><b>Cleared by:</b> ' + escapeHtml(line.transfer.clearedBy) + " on " + fmtDateTime(line.transfer.clearedAt) + "<br><b>Outcome:</b> " + escapeHtml(line.transfer.clearedNote) + "</div>";
+        }
+      }
+
+      if (line.lateFeeTotal > 0) {
+        html += '<div class="applied-note">Late fees applied to date: ' + fmtMoney(line.lateFeeTotal) + "</div>";
+      }
+
+      if (line.transfer && line.transfer.status === "open") {
+        html += '<div class="clear-row"><select id="clear-outcome-' + line.id + '"><option value="cleared-confirmed">Confirmed received from prior firm</option><option value="cleared-resolved">Resolved discrepancy with tenant</option></select><input type="text" placeholder="Staff name" id="clear-staff-' + line.id + '" style="max-width:220px;"><input type="text" placeholder="Note on how it was resolved" id="clear-note-' + line.id + '" style="max-width:260px;"><button class="fx-btn-ghost" onclick="__tvg.clearFlag(\'' + line.id + '\')">Record sign-off &amp; clear flag</button></div>';
+      }
+
+      if (line.log.length) {
+        html += '<div class="log">' + line.log.slice().reverse().map(function (l) {
+          return '<div class="log-entry"><span class="tag">' + fmtDateTime(l.at) + "</span>" + escapeHtml(l.text) + "</div>";
+        }).join("") + "</div>";
+      }
+
+      html += "</div>";
+    });
+    root.innerHTML = html;
+  }
+
+  window.__tvg = {
+    clearFlag: function (id) {
+      var line = data.lines.filter(function (l) { return l.id === id; })[0];
+      if (!line) return;
+      var outcome = document.getElementById("clear-outcome-" + id).value;
+      var staff = document.getElementById("clear-staff-" + id).value.trim();
+      var note = document.getElementById("clear-note-" + id).value.trim();
+      if (!staff || !note) { alert("Enter a staff name and a note on how it was resolved before clearing the flag."); return; }
+      line.transfer.status = outcome;
+      line.transfer.clearedBy = staff;
+      line.transfer.clearedNote = note;
+      line.transfer.clearedAt = Date.now();
+      line.log.push({ at: Date.now(), text: "Flag cleared: " + (outcome === "cleared-confirmed" ? "confirmed received from prior firm" : "resolved discrepancy with tenant") + ", by " + staff + "." });
+      save(); renderLedger();
+    }
+  };
+
+  document.getElementById("claim-btn").addEventListener("click", function () {
+    var tenant = document.getElementById("f-tenant").value.trim();
+    var type = document.getElementById("f-type").value;
+    var amount = parseFloat(document.getElementById("f-amount").value);
+    var prior = document.getElementById("f-prior").value.trim();
+    var daysLate = parseInt(document.getElementById("f-dayslate").value, 10) || 0;
+    if (!tenant || isNaN(amount) || !prior) { alert("Enter a tenant/unit label, an amount, and the claimed prior manager."); return; }
+    var line = makeLine({
+      tenant: tenant, balance: amount, daysLate: daysLate,
+      transfer: { type: type, amount: amount, prior: prior, claimedAt: Date.now(), status: "open", clearedBy: null, clearedNote: null, clearedAt: null },
+      log: [{ at: Date.now(), text: "Claim logged at transition intake, flag opened." }]
+    });
+    data.lines.unshift(line);
+    save(); renderLedger();
+    document.getElementById("f-tenant").value = ""; document.getElementById("f-amount").value = ""; document.getElementById("f-prior").value = ""; document.getElementById("f-dayslate").value = "0";
+  });
+
+  document.getElementById("run-check-btn").addEventListener("click", function () {
+    data.lines.forEach(function (line) {
+      if (line.daysLate < GRACE_DAYS) return;
+      if (line.transfer && line.transfer.status === "open") {
+        line.log.push({ at: Date.now(), text: "Month-end check: late fee suppressed, unverified transfer flag still open." });
+      } else {
+        line.lateFeeTotal += LATE_FEE;
+        line.log.push({ at: Date.now(), text: "Month-end check: late fee of " + fmtMoney(LATE_FEE) + " applied." });
+      }
+    });
+    save(); renderLedger();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the ledger back to the original sample data?")) return;
+    data = defaultData(); nextNum = 1001; save(); renderLedger();
+  });
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var id = document.getElementById("lookup-id").value.trim().toUpperCase();
+    var root = document.getElementById("lookup-result");
+    var line = data.lines.filter(function (l) { return l.id.toUpperCase() === id; })[0];
+    if (!line || !line.transfer) { root.innerHTML = '<p class="not-found">No claimed transfer found for that reference.</p>'; return; }
+    var t = line.transfer;
+    if (t.status === "open") {
+      root.innerHTML = '<p><b>Status: still being verified.</b> Your claimed ' + fmtMoney(t.amount) + " " + escapeHtml(t.type.toLowerCase()) + " paid to " + escapeHtml(t.prior) + " has not yet been confirmed. No late fee is being applied on this amount while it's open.</p>";
+    } else {
+      root.innerHTML = '<p><b>Status: resolved on ' + fmtDateTime(t.clearedAt) + ".</b> " + escapeHtml(t.clearedNote) + "</p>";
+    }
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".tvg-tab"), function (tab) {
+    tab.addEventListener("click", function () {
+      Array.prototype.forEach.call(document.querySelectorAll(".tvg-tab"), function (t) { t.classList.remove("active"); });
+      Array.prototype.forEach.call(document.querySelectorAll(".tvg-view"), function (v) { v.classList.remove("active"); });
+      tab.classList.add("active");
+      document.getElementById("view-" + tab.getAttribute("data-view")).classList.add("active");
+    });
+  });
+
+  renderLedger();
+})();
+</script>
+</body>
+</html>
