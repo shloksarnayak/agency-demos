@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Client money receipt ledger template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .cml-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .cml-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .cml-tab.active { background: var(--ink); color: var(--surface); }
+  .cml-view { display: none; }
+  .cml-view.active { display: block; }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .mini-form { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.6rem; align-items: flex-end; }
+  .mini-form .field { flex: 1 1 10rem; }
+  .matter-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1.1rem 1.25rem; box-shadow: var(--shadow-sm); margin-bottom: 1.1rem; }
+  .matter-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .matter-title { font-weight: 660; }
+  .matter-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .matter-total { font-size: 0.82rem; color: var(--ink-2); margin-top: 0.3rem; }
+  .matter-total b { color: var(--ink); }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--good); background: var(--good-bg); }
+  .section-label { font-family: var(--mono); font-size: 0.64rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 0.9rem 0 0.4rem; font-weight: 700; }
+  .ledger-row { border-top: 1px solid var(--rule-soft); padding: 0.55rem 0; font-size: 0.85rem; }
+  .ledger-row:first-child { border-top: none; }
+  .ledger-main { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .ledger-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.1rem; }
+  .ledger-flag { font-size: 0.76rem; font-weight: 700; margin-top: 0.2rem; }
+  .ledger-flag.late { color: var(--hot); }
+  .ledger-flag.order { color: var(--hot); }
+  .ledger-flag.ok { color: var(--good); }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .queue-row { border-top: 1px solid var(--rule-soft); padding: 0.6rem 0; font-size: 0.86rem; }
+  .queue-row:first-child { border-top: none; }
+  .queue-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .queue-reason { font-family: var(--mono); font-size: 0.68rem; font-weight: 750; color: var(--hot); white-space: nowrap; }
+  .queue-meta { font-size: 0.78rem; color: var(--ink-2); margin-top: 0.15rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .btn-row { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Client money receipt ledger</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">A client-money receipt is only a good record if it was logged at the moment it arrived, in the right order</h1>
+  <p class="fx-lede">Client money arrives by post, by electronic payment, or handed directly to a fee earner. If it is not logged the moment it is received, time-stamped, tied to the right matter, and posted straight to that matter's running ledger, the record can quietly drift out of date or out of sequence, exactly what a requirement to keep accurate, contemporaneous, and chronological client ledger records is checking for. This page shows a small, working log: every receipt is tied to a named matter, stamped with the moment it was actually entered, and flagged automatically if it was logged well after the money arrived, or if entering it has put the matter's ledger out of chronological order.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real firm, the matter reference, fee earner names, and the contemporaneous-logging window all come from the firm's own existing records and procedures, not from this page.</p></div>
+
+  <div class="cml-tabs">
+    <button class="cml-tab active" data-view="fee" type="button">Fee earner view</button>
+    <button class="cml-tab" data-view="review" type="button">Practice-wide review</button>
+  </div>
+
+  <section class="cml-view active" id="view-fee">
+    <h2 class="fx-h2" style="margin-top:0;">Open a new matter</h2>
+    <form id="add-form" class="form-grid">
+      <div class="field"><label for="f-client">Client / matter label</label><input type="text" id="f-client" placeholder="e.g. Sample Matter D"></div>
+      <div class="field"><label for="f-handler">Fee earner</label><input type="text" id="f-handler" placeholder="e.g. Sample Fee Earner"></div>
+      <div class="field span2"><button type="submit" class="fx-btn-ghost">Add matter</button></div>
+    </form>
+    <h2 class="fx-h2">Open matters</h2>
+    <div id="matters-root"></div>
+    <div class="btn-row"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+  </section>
+
+  <section class="cml-view" id="view-review">
+    <h2 class="fx-h2" style="margin-top:0;">Entries flagged for review</h2>
+    <p class="fx-lede" style="font-size:0.92rem;">Every receipt logged more than the contemporaneous-logging window after it was received, or logged in a way that puts its matter's ledger out of chronological order, appears here until a supervisor has checked it.</p>
+    <div id="review-queue-root"></div>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>This is a bridge, not a replacement.</b> It sits alongside whatever case- or accounts-management system a firm already runs, and only needs to surface two signals: a receipt logged late, and a receipt that breaks chronological order on its matter.</div>
+      <div class="lim"><b>A flag is informational, not a block.</b> A fee earner can still log a receipt that arrived days ago by post; the entry just stays visible to a supervisor until it is checked.</div>
+      <div class="lim"><b>The contemporaneous-logging window is whatever the firm already uses.</b> 24 hours is shown here only for illustration.</div>
+      <div class="lim"><b>See it built for a real business: <a href="examples/regency-solicitors/">Regency Solicitors</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional matter and client data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "cml_template_generic_v1";
+  var SEQ_START = 1004;
+  var REF_PREFIX = "CML-";
+  var LATE_WINDOW_HOURS = 24;
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+  function fmtDateTime(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); }
+  function fmtMoney(n) { return "$" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function methodLabel(m) {
+    if (m === "post") return "By post";
+    if (m === "electronic") return "Electronic payment";
+    return "Handed to fee earner directly";
+  }
+
+  function defaultData() {
+    return {
+      seq: SEQ_START,
+      matters: [
+        {
+          ref: "CML-1001", client: "Sample Matter A", handler: "Sample Fee Earner 1",
+          receipts: [
+            { id: 1, amount: 2500.00, method: "electronic", receivedAt: daysFromNow(-9), loggedAt: daysFromNow(-9) + 3 * 3600000, loggedBy: "Sample Fee Earner 1", outOfOrder: false },
+            { id: 2, amount: 400.00, method: "post", receivedAt: daysFromNow(-4), loggedAt: daysFromNow(-0.3), loggedBy: "Sample Fee Earner 1", outOfOrder: false }
+          ]
+        },
+        {
+          ref: "CML-1002", client: "Sample Matter B", handler: "Sample Fee Earner 2",
+          receipts: [
+            { id: 1, amount: 1800.00, method: "handed", receivedAt: daysFromNow(-10), loggedAt: daysFromNow(-10) + 2 * 3600000, loggedBy: "Sample Fee Earner 2", outOfOrder: false },
+            { id: 2, amount: 650.00, method: "post", receivedAt: daysFromNow(-15), loggedAt: daysFromNow(-1), loggedBy: "Sample Fee Earner 2", outOfOrder: true }
+          ]
+        },
+        {
+          ref: "CML-1003", client: "Sample Matter C", handler: "Sample Fee Earner 1",
+          receipts: [
+            { id: 1, amount: 3200.00, method: "electronic", receivedAt: daysFromNow(-2), loggedAt: daysFromNow(-2) + 1 * 3600000, loggedBy: "Sample Fee Earner 1", outOfOrder: false }
+          ]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function isLate(r) { return (r.loggedAt - r.receivedAt) > LATE_WINDOW_HOURS * 3600000; }
+  function flagReasons(r) {
+    var reasons = [];
+    if (isLate(r)) reasons.push("logged " + Math.floor((r.loggedAt - r.receivedAt) / 3600000) + "h after it was received, past the " + LATE_WINDOW_HOURS + "h window");
+    if (r.outOfOrder) reasons.push("logged out of chronological order for this matter");
+    return reasons;
+  }
+
+  function matterBadge(m) {
+    var flagged = m.receipts.some(function (r) { return isLate(r) || r.outOfOrder; });
+    return flagged ? { cls: "attention", label: "Needs review" } : { cls: "ontrack", label: "Up to date" };
+  }
+
+  function matterTotal(m) { return m.receipts.reduce(function (s, r) { return s + r.amount; }, 0); }
+
+  function renderMatters() {
+    var root = document.getElementById("matters-root");
+    if (!data.matters.length) { root.innerHTML = '<p class="empty">No open matters.</p>'; return; }
+    var html = "";
+    data.matters.forEach(function (m, idx) {
+      var badge = matterBadge(m);
+      html += '<div class="matter-card"><div class="matter-head"><div><div class="matter-title">' + escapeHtml(m.client) + " &middot; " + escapeHtml(m.ref) + '</div><div class="matter-meta">Fee earner: ' + escapeHtml(m.handler) + '</div></div><span class="badge ' + badge.cls + '">' + badge.label + "</span></div>";
+      html += '<div class="matter-total">Client money currently logged on this matter: <b>' + fmtMoney(matterTotal(m)) + '</b></div>';
+
+      html += '<div class="section-label">Ledger, by date received</div>';
+      var sorted = m.receipts.slice().sort(function (a, b) { return a.receivedAt - b.receivedAt; });
+      if (!sorted.length) html += '<p class="empty">No receipts logged yet.</p>';
+      sorted.forEach(function (r) {
+        var reasons = flagReasons(r);
+        html += '<div class="ledger-row"><div class="ledger-main"><span>' + fmtDate(r.receivedAt) + " received &middot; " + fmtMoney(r.amount) + " &middot; " + methodLabel(r.method) + '</span></div>';
+        html += '<div class="ledger-meta">Logged ' + fmtDateTime(r.loggedAt) + " by " + escapeHtml(r.loggedBy) + '</div>';
+        if (reasons.length) reasons.forEach(function (reason) { html += '<div class="ledger-flag late">' + reason + '</div>'; });
+        else html += '<div class="ledger-flag ok">Logged within the window, in chronological order</div>';
+        html += "</div>";
+      });
+
+      html += '<div class="section-label">Log a receipt</div>';
+      html += '<div class="mini-form">';
+      html += '<div class="field"><label>Method</label><select id="method-' + idx + '"><option value="post">By post</option><option value="electronic">Electronic payment</option><option value="handed">Handed to fee earner directly</option></select></div>';
+      html += '<div class="field"><label>Amount</label><input type="number" min="0" step="0.01" id="amount-' + idx + '" placeholder="e.g. 500.00"></div>';
+      html += '<div class="field"><label>Date money received</label><input type="date" id="received-' + idx + '"></div>';
+      html += '<div class="field"><label>Logged by</label><input type="text" id="loggedby-' + idx + '" placeholder="e.g. Sample Fee Earner"></div>';
+      html += '<button class="fx-btn-ghost" onclick="__cml.logReceipt(' + idx + ')">Log receipt</button>';
+      html += "</div></div>";
+    });
+    root.innerHTML = html;
+  }
+
+  function renderReview() {
+    var root = document.getElementById("review-queue-root");
+    var flagged = [];
+    data.matters.forEach(function (m) {
+      m.receipts.forEach(function (r) {
+        var reasons = flagReasons(r);
+        if (reasons.length) flagged.push({ matter: m, receipt: r, reasons: reasons });
+      });
+    });
+    flagged.sort(function (a, b) { return a.receipt.receivedAt - b.receipt.receivedAt; });
+    if (!flagged.length) { root.innerHTML = '<p class="empty">No late or out-of-order entries currently flagged.</p>'; return; }
+    var html = "";
+    flagged.forEach(function (x) {
+      html += '<div class="queue-row"><div class="queue-head"><span>' + escapeHtml(x.matter.client) + " &middot; " + escapeHtml(x.matter.ref) + " &middot; " + fmtMoney(x.receipt.amount) + '</span><span class="queue-reason">' + escapeHtml(x.reasons.join("; ")) + '</span></div>';
+      html += '<div class="queue-meta">Fee earner: ' + escapeHtml(x.matter.handler) + " &middot; received " + fmtDate(x.receipt.receivedAt) + " &middot; logged " + fmtDateTime(x.receipt.loggedAt) + '</div></div>';
+    });
+    root.innerHTML = html;
+  }
+
+  function renderAll() { renderMatters(); renderReview(); }
+
+  window.__cml = {
+    logReceipt: function (idx) {
+      var m = data.matters[idx];
+      var method = document.getElementById("method-" + idx).value;
+      var amount = parseFloat(document.getElementById("amount-" + idx).value);
+      var receivedStr = document.getElementById("received-" + idx).value;
+      var loggedBy = document.getElementById("loggedby-" + idx).value.trim();
+      if (!receivedStr || isNaN(amount) || amount <= 0 || !loggedBy) { alert("Fill in the amount, date received, and who is logging this receipt."); return; }
+      var receivedAt = new Date(receivedStr + "T00:00:00").getTime();
+      var maxPriorReceivedAt = m.receipts.reduce(function (mx, r) { return Math.max(mx, r.receivedAt); }, 0);
+      var outOfOrder = m.receipts.length > 0 && receivedAt < maxPriorReceivedAt;
+      var maxId = m.receipts.reduce(function (mx, r) { return Math.max(mx, r.id); }, 0);
+      m.receipts.push({ id: maxId + 1, amount: amount, method: method, receivedAt: receivedAt, loggedAt: Date.now(), loggedBy: loggedBy, outOfOrder: outOfOrder });
+      save(); renderAll();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var client = document.getElementById("f-client").value.trim();
+    var handler = document.getElementById("f-handler").value.trim();
+    if (!client || !handler) { alert("Fill in the client/matter label and fee earner."); return; }
+    data.seq += 1;
+    var ref = REF_PREFIX + data.seq;
+    data.matters.push({ ref: ref, client: client, handler: handler, receipts: [] });
+    save(); renderAll();
+    document.getElementById("add-form").reset();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset all matters back to the original sample data?")) return;
+    data = defaultData(); save(); renderAll();
+  });
+
+  document.querySelectorAll(".cml-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".cml-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".cml-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
