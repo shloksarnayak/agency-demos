@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Discover East Kimberley Real Estate, trust &amp; bond deadline tracker (work sample)</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .fact-strip { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .fact { font-family: var(--mono); font-size: 0.74rem; padding: 0.45rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface-2); box-shadow: 2px 2px 0 var(--ink); }
+  .tally-row { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .tally { flex: 1 1 160px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius-md); padding: 0.85rem 1rem; box-shadow: var(--shadow-sm); }
+  .tally .tally-num { font-size: 1.6rem; font-weight: 800; }
+  .tally .tally-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .status { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap; text-align: center; }
+  .status.ok { color: var(--good); background: var(--good-bg); }
+  .status.soon { color: var(--warn); background: var(--warn-bg); }
+  .status.late { color: var(--hot); background: var(--hot-bg); }
+  .status.severe { color: #fff; background: var(--ink); }
+  .item-list { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .item { background: var(--surface); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .item-name { font-weight: 700; }
+  .item-meta { font-size: 0.82rem; color: var(--muted); }
+  .item-controls { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }
+  .flag { font-size: 0.82rem; color: var(--hot); background: var(--hot-bg); border-left: 4px solid var(--hot); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); }
+  .flag.severe { color: #fff; background: var(--ink); border-left-color: var(--ink); }
+  .section-sub { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .add-row { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: flex-end; }
+  .add-row label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .add-row input { padding: 0.5rem 0.7rem; }
+  .fx-btn-sm { padding: 0.45rem 0.85rem; box-shadow: 2px 2px 0 var(--ink); font-size: 0.82rem; }
+  @media (max-width: 700px) { .item-controls { flex-direction: column; align-items: stretch; } .add-row { flex-direction: column; align-items: stretch; } }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../">Trust &amp; bond deadline tracker</a> / Discover East Kimberley Real Estate</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Built as a work sample for East Kimberley Real Estate Pty Ltd, not a live system, not affiliated with or endorsed by this business</span>
+  <h1 class="fx-h1">Catch the exact two paperwork failures that already cost this agency $7,000</h1>
+  <p class="fx-lede">Western Australia's Commissioner for Consumer Protection announced (media release, 2 Dec 2025) that the State Administrative Tribunal reprimanded East Kimberley Real Estate Pty Ltd and its licensee, Valda McKeen, fining them a combined $7,000 after the agency admitted to failing to promptly record trust account transactions on nine separate occasions, and delaying the lodgement of seven tenancy bonds with the WA Bond Administrator, some by more than 1,000 days past the 14-day deadline. This page shows a deadline tracker scoped to exactly those two failure modes, trust recording and bond lodgement, using illustrative future dates.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Independent work sample, not affiliated with or endorsed by East Kimberley Real Estate Pty Ltd or Valda McKeen.</strong> Every receipt and bond shown below is fictional, illustrative sample data modeled on the pattern described in the regulator's own findings (nine late trust entries, seven late bonds), not this agency's actual trust records, which were not available to and were not used in building this page. "Mark recorded" and "Mark lodged" only update your own browser's local storage, they never contact a real trust account or the WA Bond Administrator.</p></div>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1rem;">
+    <div class="fact-strip">
+      <span class="fact">Licensee &amp; Agency Owner: Valda McKeen &middot; Kununurra, WA</span>
+      <span class="fact">SAT reprimand + $7,000 combined fine (media release 2 Dec 2025)</span>
+      <span class="fact">9 trust receipts not recorded within 1 business day</span>
+      <span class="fact">7 tenancy bonds lodged late, some 1,000+ days past the 14-day deadline</span>
+    </div>
+    <p style="margin:0; font-size:0.85rem; color:var(--muted);">Facts above are drawn directly from WA Consumer Protection's own media release (2 Dec 2025), independently corroborated by a separate realestatebusiness.com.au write-up of the same Tribunal matter. The Tribunal's own decision also notes mitigating factors, disclosed rather than omitted: no consumer suffered financial loss, the agency and McKeen accepted liability and showed remorse, some delays coincided with a period of personal difficulty for McKeen, and internal processes have since been improved.</p>
+  </section>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1rem;">
+    <div class="tally-row" id="tally-root"></div>
+  </section>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1.2rem;">
+    <div>
+      <div class="section-sub">Trust receipt log (illustrative)</div>
+      <p style="margin:0.5rem 0 0; font-size:0.88rem; color:var(--ink-2);">Nine sample receipts below, matching the count of late-recorded trust transactions named in the Tribunal's findings. Each is flagged the moment it passes the one-business-day recording deadline, and stays flagged until marked recorded.</p>
+    </div>
+    <div id="trust-root" class="item-list"></div>
+    <div class="add-row">
+      <label>New receipt description<input type="text" id="trust-desc" placeholder="e.g. Rent payment, 12 Coolibah Dr"></label>
+      <label>Date received<input type="date" id="trust-date"></label>
+      <button type="button" class="fx-btn" id="trust-add-btn">Log receipt</button>
+    </div>
+  </section>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1.2rem;">
+    <div>
+      <div class="section-sub">Tenancy bond tracker (illustrative)</div>
+      <p style="margin:0.5rem 0 0; font-size:0.88rem; color:var(--ink-2);">Seven sample bonds below, matching the count named in the Tribunal's findings. One is seeded far past its deadline to show, concretely, what the "some bonds over 1,000 days late" finding would look like on a live dashboard: a flat spreadsheet row looks the same at day 15 and day 1,000, this escalates visibly.</p>
+    </div>
+    <div id="bond-root" class="item-list"></div>
+    <div class="add-row">
+      <label>Tenant / property<input type="text" id="bond-desc" placeholder="e.g. Unit 4, 9 Victoria Hwy"></label>
+      <label>Date received<input type="date" id="bond-date"></label>
+      <button type="button" class="fx-btn" id="bond-add-btn">Log bond</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">Why this, specifically, for East Kimberley Real Estate</h2>
+    <div class="limits">
+      <div class="lim"><b>Targets the exact two documented failure modes, not a general compliance guess.</b> WA Consumer Protection's own media release states the agency failed to promptly record trust account transactions on nine separate occasions (the rule requires recording within one business day) and delayed lodgement of seven tenancy bonds with the WA Bond Administrator, some by more than 1,000 days past the 14-day statutory deadline. The tracker above flags precisely those two conditions as they happen, not a broader set of obligations this firm was never found to have breached.</div>
+      <div class="lim"><b>A documented, regulator-confirmed finding, not an ongoing-crisis claim.</b> This is a single Tribunal matter from one review period. The Tribunal's own decision notes the agency accepted liability, showed remorse, and has since improved internal processes, disclosed here deliberately. This page is pitched as closing the gap between "improved manually" and "can't slip again even on a busy week," not as evidence of a current, unresolved crisis.</div>
+      <div class="lim"><b>Sits alongside the agency's existing systems, not instead of them.</b> East Kimberley Real Estate already runs sales and property-management operations with real trust and bond-handling activity (18 sales and 6 leases in the 12 months to October 2025, per the agency's own Domain.com.au profile). This tool doesn't replace whatever ledger or accounting system already records the underlying bookkeeping, it adds a deadline-specific alarm for the two obligations that were actually cited.</div>
+      <div class="lim"><b>Not a one-off risk in this market.</b> WA Consumer Protection has separately published an unrelated case of a Busselton agency fined $3,500 for late bond lodgement, the same failure mode, at a different agency, confirming this is a recurring, regulator-tracked risk across the sector rather than something unique to this one firm.</div>
+      <div class="lim"><b>Back to the generic pattern: <a href="../../">trust &amp; bond deadline tracker template</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by East Kimberley Real Estate Pty Ltd or Valda McKeen.</strong></p><p>Prepared by Shlok Sarnayak. All receipts and bonds shown are fictional illustrative sample data, not connected to any live system or this agency's actual trust records.</p></footer>
+<script>
+(function () {
+  var STORE_KEY = "fx-trustbond-demo-eastkimberley";
+  var TRUST_WINDOW_DAYS = 1;
+  var BOND_WINDOW_DAYS = 14;
+  var TRUST_SEED = [
+    { id: "t1", desc: "Rent payment, 12 Coolibah Dr", received: daysAgoIso(0), recorded: null },
+    { id: "t2", desc: "Rent payment, 3 Konkerberry Dr", received: daysAgoIso(2), recorded: daysAgoIso(2) },
+    { id: "t3", desc: "Rent payment, 7 Erythrina St", received: daysAgoIso(4), recorded: null },
+    { id: "t4", desc: "Rent payment, Unit 2, 15 Bandicoot Dr", received: daysAgoIso(5), recorded: daysAgoIso(4) },
+    { id: "t5", desc: "Rent payment, 21 Speargrass Rd", received: daysAgoIso(7), recorded: null },
+    { id: "t6", desc: "Rent payment, Unit 1, 8 White Gum Cres", received: daysAgoIso(9), recorded: daysAgoIso(9) },
+    { id: "t7", desc: "Rent payment, 4 Bluebush Pl", received: daysAgoIso(11), recorded: null },
+    { id: "t8", desc: "Rent payment, 18 Victoria Hwy", received: daysAgoIso(14), recorded: daysAgoIso(12) },
+    { id: "t9", desc: "Rent payment, Unit 3, 6 Weaber Plains Rd", received: daysAgoIso(16), recorded: null }
+  ];
+  var BOND_SEED = [
+    { id: "b1", desc: "Unit 2, 18 Coolibah Dr", received: daysAgoIso(5), lodged: null },
+    { id: "b2", desc: "7 Erythrina St", received: daysAgoIso(22), lodged: null },
+    { id: "b3", desc: "Unit 4, 9 Victoria Hwy", received: daysAgoIso(40), lodged: null },
+    { id: "b4", desc: "21 Speargrass Rd", received: daysAgoIso(95), lodged: null },
+    { id: "b5", desc: "Unit 1, 8 White Gum Cres", received: daysAgoIso(260), lodged: null },
+    { id: "b6", desc: "4 Bluebush Pl", received: daysAgoIso(1040), lodged: null },
+    { id: "b7", desc: "Unit 3, 6 Weaber Plains Rd", received: daysAgoIso(18), lodged: daysAgoIso(16) }
+  ];
+
+  function daysAgoIso(n) { var d = new Date(); d.setDate(d.getDate() - n); return isoDate(d); }
+  function isoDate(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function addBizDays(iso, days) {
+    var d = new Date(iso + "T00:00:00"); var added = 0;
+    while (added < days) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) added++; }
+    return d;
+  }
+  function addDays(iso, days) { var d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + days); return d; }
+  function fmt(d) { return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } }
+  function save(s) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {} }
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function uid() { return "x" + Math.random().toString(36).slice(2, 9); }
+
+  function state() {
+    var s = load();
+    if (!s) { s = { trust: TRUST_SEED.map(function (t) { return Object.assign({}, t); }), bonds: BOND_SEED.map(function (b) { return Object.assign({}, b); }) }; save(s); }
+    return s;
+  }
+
+  function trustStatus(t) {
+    var deadline = addBizDays(t.received, TRUST_WINDOW_DAYS);
+    if (t.recorded) {
+      var recDate = new Date(t.recorded + "T00:00:00");
+      if (recDate <= deadline) return { cls: "ok", label: "Recorded on time", flag: null };
+      var lateBy = daysBetween(deadline, recDate);
+      return { cls: "late", label: "Recorded late", flag: "Recorded " + lateBy + " day" + (lateBy === 1 ? "" : "s") + " after the one-business-day deadline (" + fmt(deadline) + ")." };
+    }
+    var now = today();
+    if (now <= deadline) return { cls: "soon", label: "Pending, due " + fmt(deadline), flag: null };
+    var overdue = daysBetween(deadline, now);
+    return { cls: "late", label: "Unrecorded, " + overdue + " day" + (overdue === 1 ? "" : "s") + " overdue", flag: "Still not recorded, " + overdue + " day" + (overdue === 1 ? "" : "s") + " past the one-business-day deadline (" + fmt(deadline) + ")." };
+  }
+
+  function bondStatus(b) {
+    var deadline = addDays(b.received, BOND_WINDOW_DAYS);
+    if (b.lodged) {
+      var lodgedDate = new Date(b.lodged + "T00:00:00");
+      if (lodgedDate <= deadline) return { cls: "ok", label: "Lodged on time", flag: null };
+      var lateBy = daysBetween(deadline, lodgedDate);
+      return { cls: "late", label: "Lodged late", flag: "Lodged " + lateBy + " day" + (lateBy === 1 ? "" : "s") + " after the 14-day deadline (" + fmt(deadline) + ")." };
+    }
+    var now = today();
+    if (now <= deadline) return { cls: "soon", label: "Pending, due " + fmt(deadline), flag: null };
+    var overdue = daysBetween(deadline, now);
+    var cls = "late", label = "Unlodged, " + overdue + " days overdue";
+    if (overdue >= 90) { cls = "severe"; label = "CRITICAL, " + overdue + " days unlodged"; }
+    else if (overdue >= 14) { cls = "late"; label = "Seriously overdue, " + overdue + " days"; }
+    return { cls: cls, label: label, flag: "Still not lodged, " + overdue + " day" + (overdue === 1 ? "" : "s") + " past the 14-day deadline (" + fmt(deadline) + ")." };
+  }
+
+  function renderTally() {
+    var s = state();
+    var trustLate = s.trust.filter(function (t) { return trustStatus(t).cls === "late"; }).length;
+    var bondOverdue = s.bonds.filter(function (b) { var st = bondStatus(b); return st.cls === "late" || st.cls === "severe"; }).length;
+    var bondCritical = s.bonds.filter(function (b) { return bondStatus(b).cls === "severe"; }).length;
+    var html = "";
+    html += tallyCard(trustLate, "Trust receipts flagged");
+    html += tallyCard(bondOverdue, "Bonds overdue");
+    html += tallyCard(bondCritical, "Bonds in critical range (90+ days)");
+    document.getElementById("tally-root").innerHTML = html;
+  }
+  function tallyCard(num, label) {
+    return '<div class="tally"><div class="tally-num">' + num + '</div><div class="tally-label">' + escapeHtml(label) + '</div></div>';
+  }
+
+  function renderTrust() {
+    var s = state();
+    var html = "";
+    s.trust.slice().sort(function (a, b) { return a.received < b.received ? -1 : 1; }).forEach(function (t) {
+      var st = trustStatus(t);
+      html += '<div class="item">';
+      html += '<div class="item-head"><span class="item-name">' + escapeHtml(t.desc) + '</span><span class="status ' + st.cls + '">' + escapeHtml(st.label) + '</span></div>';
+      html += '<div class="item-meta">Received ' + fmt(new Date(t.received + "T00:00:00")) + (t.recorded ? ", recorded " + fmt(new Date(t.recorded + "T00:00:00")) : "") + '</div>';
+      if (st.flag) html += '<div class="flag">' + escapeHtml(st.flag) + '</div>';
+      if (!t.recorded) html += '<div class="item-controls"><button type="button" class="fx-btn fx-btn-sm" data-trust-mark="' + t.id + '">Mark recorded today</button></div>';
+      html += '</div>';
+    });
+    document.getElementById("trust-root").innerHTML = html || '<div class="item"><span class="item-meta">No receipts logged yet.</span></div>';
+    Array.prototype.forEach.call(document.querySelectorAll("[data-trust-mark]"), function (el) {
+      el.addEventListener("click", function () {
+        var s2 = state();
+        var t = s2.trust.filter(function (x) { return x.id === el.dataset.trustMark; })[0];
+        if (t) { t.recorded = isoDate(new Date()); save(s2); renderAll(); }
+      });
+    });
+  }
+
+  function renderBonds() {
+    var s = state();
+    var html = "";
+    s.bonds.slice().sort(function (a, b) { return a.received < b.received ? -1 : 1; }).forEach(function (b) {
+      var st = bondStatus(b);
+      html += '<div class="item">';
+      html += '<div class="item-head"><span class="item-name">' + escapeHtml(b.desc) + '</span><span class="status ' + st.cls + '">' + escapeHtml(st.label) + '</span></div>';
+      html += '<div class="item-meta">Received ' + fmt(new Date(b.received + "T00:00:00")) + (b.lodged ? ", lodged " + fmt(new Date(b.lodged + "T00:00:00")) : "") + '</div>';
+      if (st.flag) html += '<div class="flag' + (st.cls === "severe" ? " severe" : "") + '">' + escapeHtml(st.flag) + '</div>';
+      if (!b.lodged) html += '<div class="item-controls"><button type="button" class="fx-btn fx-btn-sm" data-bond-mark="' + b.id + '">Mark lodged today</button></div>';
+      html += '</div>';
+    });
+    document.getElementById("bond-root").innerHTML = html || '<div class="item"><span class="item-meta">No bonds logged yet.</span></div>';
+    Array.prototype.forEach.call(document.querySelectorAll("[data-bond-mark]"), function (el) {
+      el.addEventListener("click", function () {
+        var s2 = state();
+        var b = s2.bonds.filter(function (x) { return x.id === el.dataset.bondMark; })[0];
+        if (b) { b.lodged = isoDate(new Date()); save(s2); renderAll(); }
+      });
+    });
+  }
+
+  function renderAll() { renderTally(); renderTrust(); renderBonds(); }
+
+  document.getElementById("trust-add-btn").addEventListener("click", function () {
+    var desc = document.getElementById("trust-desc").value.trim();
+    var date = document.getElementById("trust-date").value;
+    if (!desc || !date) return;
+    var s = state();
+    s.trust.push({ id: uid(), desc: desc, received: date, recorded: null });
+    save(s);
+    document.getElementById("trust-desc").value = "";
+    document.getElementById("trust-date").value = "";
+    renderAll();
+  });
+  document.getElementById("bond-add-btn").addEventListener("click", function () {
+    var desc = document.getElementById("bond-desc").value.trim();
+    var date = document.getElementById("bond-date").value;
+    if (!desc || !date) return;
+    var s = state();
+    s.bonds.push({ id: uid(), desc: desc, received: date, lodged: null });
+    save(s);
+    document.getElementById("bond-desc").value = "";
+    document.getElementById("bond-date").value = "";
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

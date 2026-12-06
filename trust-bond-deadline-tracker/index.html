@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Trust transaction &amp; tenancy bond deadline tracker template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .fact-strip { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .fact { font-family: var(--mono); font-size: 0.74rem; padding: 0.45rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface-2); box-shadow: 2px 2px 0 var(--ink); }
+  .tally-row { display: flex; flex-wrap: wrap; gap: 0.9rem; }
+  .tally { flex: 1 1 160px; background: var(--surface); border: 1.5px solid var(--ink); border-radius: var(--radius-md); padding: 0.85rem 1rem; box-shadow: var(--shadow-sm); }
+  .tally .tally-num { font-size: 1.6rem; font-weight: 800; }
+  .tally .tally-label { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+  .status { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.05em; text-transform: uppercase; padding: 0.35rem 0.7rem; border-radius: 999px; white-space: nowrap; text-align: center; }
+  .status.ok { color: var(--good); background: var(--good-bg); }
+  .status.soon { color: var(--warn); background: var(--warn-bg); }
+  .status.late { color: var(--hot); background: var(--hot-bg); }
+  .status.severe { color: #fff; background: var(--ink); }
+  .item-list { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .item { background: var(--surface); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.6rem; }
+  .item-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+  .item-name { font-weight: 700; }
+  .item-meta { font-size: 0.82rem; color: var(--muted); }
+  .item-controls { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: center; }
+  .flag { font-size: 0.82rem; color: var(--hot); background: var(--hot-bg); border-left: 4px solid var(--hot); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); }
+  .flag.severe { color: #fff; background: var(--ink); border-left-color: var(--ink); }
+  .section-sub { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .add-row { display: flex; flex-wrap: wrap; gap: 0.9rem; align-items: flex-end; }
+  .add-row label { display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .add-row input { padding: 0.5rem 0.7rem; }
+  .fx-btn-sm { padding: 0.45rem 0.85rem; box-shadow: 2px 2px 0 var(--ink); font-size: 0.82rem; }
+  @media (max-width: 700px) { .item-controls { flex-direction: column; align-items: stretch; } .add-row { flex-direction: column; align-items: stretch; } }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Trust &amp; bond deadline tracker</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">Catch a late trust entry or an overdue bond before the regulator does</h1>
+  <p class="fx-lede">Real estate agencies that run a trust account and manage rental bonds carry two easy-to-miss deadlines: a trust receipt usually has to be recorded within a fixed window of being received (often one business day), and a tenancy bond has to be lodged with the relevant bond authority within a fixed number of days of receipt. Tracked only in a spreadsheet or by memory, both slip quietly, a receipt sits unrecorded for a day longer than planned, a bond lodgement gets pushed back "until next week" and is never revisited. This page uses a fictional agency to show both deadlines tracked automatically, with a bond that's gone unlodged escalating in visible severity the longer it runs, instead of looking the same on day 2 as it does on day 200.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> All dates, amounts and names are sample data generated in your own browser and stored only in your browser's local storage. Nothing here contacts a real bond authority, trust account, or any other system.</p></div>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1rem;">
+    <div class="tally-row" id="tally-root"></div>
+  </section>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1.2rem;">
+    <div>
+      <div class="section-sub">Trust receipt log</div>
+      <p style="margin:0.5rem 0 0; font-size:0.88rem; color:var(--ink-2);">Each receipt is flagged the moment it passes its one-business-day recording deadline and stays flagged until marked recorded.</p>
+    </div>
+    <div id="trust-root" class="item-list"></div>
+    <div class="add-row">
+      <label>New receipt description<input type="text" id="trust-desc" placeholder="e.g. Rent payment, 12 Main St"></label>
+      <label>Date received<input type="date" id="trust-date"></label>
+      <button type="button" class="fx-btn" id="trust-add-btn">Log receipt</button>
+    </div>
+  </section>
+
+  <section class="fx-card" style="display:flex; flex-direction:column; gap:1.2rem;">
+    <div>
+      <div class="section-sub">Tenancy bond tracker</div>
+      <p style="margin:0.5rem 0 0; font-size:0.88rem; color:var(--ink-2);">Each bond carries a 14-day lodgement deadline from the date it was received. Severity rises in three steps the longer a bond stays unlodged, instead of a single flat "late" flag that looks the same at day 15 and day 500.</p>
+    </div>
+    <div id="bond-root" class="item-list"></div>
+    <div class="add-row">
+      <label>Tenant / property<input type="text" id="bond-desc" placeholder="e.g. Unit 3, 9 River Rd"></label>
+      <label>Date received<input type="date" id="bond-date"></label>
+      <button type="button" class="fx-btn" id="bond-add-btn">Log bond</button>
+    </div>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>Deadlines are configurable.</b> One business day for trust recording and 14 days for bond lodgement are common defaults; a real build uses whatever window the specific regulator and trust account rules actually require.</div>
+      <div class="lim"><b>Tracks deadlines, not the trust ledger itself.</b> This doesn't replace the agency's existing trust-accounting software, it sits alongside it as a deadline-specific alarm, so adoption doesn't require ripping out an existing system.</div>
+      <div class="lim"><b>See it built for a real business: <a href="examples/east-kimberley-real-estate/">Discover East Kimberley Real Estate</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional sample data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  var STORE_KEY = "fx-trustbond-demo-generic";
+  var TRUST_WINDOW_DAYS = 1;
+  var BOND_WINDOW_DAYS = 14;
+  var TRUST_SEED = [
+    { id: "t1", desc: "Rent payment, 12 Main St", received: daysAgoIso(0), recorded: null },
+    { id: "t2", desc: "Rent payment, 7 Oak Ave", received: daysAgoIso(3), recorded: daysAgoIso(3) },
+    { id: "t3", desc: "Rent payment, 4 Elm Ct", received: daysAgoIso(6), recorded: null }
+  ];
+  var BOND_SEED = [
+    { id: "b1", desc: "Unit 2, 18 High St", received: daysAgoIso(5), lodged: null },
+    { id: "b2", desc: "Unit 9, 3 River Rd", received: daysAgoIso(40), lodged: null },
+    { id: "b3", desc: "14 Park Lane", received: daysAgoIso(260), lodged: null },
+    { id: "b4", desc: "Unit 1, 22 Hill St", received: daysAgoIso(20), lodged: daysAgoIso(18) }
+  ];
+
+  function daysAgoIso(n) { var d = new Date(); d.setDate(d.getDate() - n); return isoDate(d); }
+  function isoDate(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function addBizDays(iso, days) {
+    var d = new Date(iso + "T00:00:00"); var added = 0;
+    while (added < days) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && d.getDay() !== 6) added++; }
+    return d;
+  }
+  function addDays(iso, days) { var d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + days); return d; }
+  function fmt(d) { return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function today() { var d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { return null; } }
+  function save(s) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {} }
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function uid() { return "x" + Math.random().toString(36).slice(2, 9); }
+
+  function state() {
+    var s = load();
+    if (!s) { s = { trust: TRUST_SEED.map(function (t) { return Object.assign({}, t); }), bonds: BOND_SEED.map(function (b) { return Object.assign({}, b); }) }; save(s); }
+    return s;
+  }
+
+  function trustStatus(t) {
+    var deadline = addBizDays(t.received, TRUST_WINDOW_DAYS);
+    if (t.recorded) {
+      var recDate = new Date(t.recorded + "T00:00:00");
+      if (recDate <= deadline) return { cls: "ok", label: "Recorded on time", flag: null };
+      var lateBy = daysBetween(deadline, recDate);
+      return { cls: "late", label: "Recorded late", flag: "Recorded " + lateBy + " day" + (lateBy === 1 ? "" : "s") + " after the one-business-day deadline (" + fmt(deadline) + ")." };
+    }
+    var now = today();
+    if (now <= deadline) return { cls: "soon", label: "Pending, due " + fmt(deadline), flag: null };
+    var overdue = daysBetween(deadline, now);
+    return { cls: "late", label: "Unrecorded, " + overdue + " day" + (overdue === 1 ? "" : "s") + " overdue", flag: "Still not recorded, " + overdue + " day" + (overdue === 1 ? "" : "s") + " past the one-business-day deadline (" + fmt(deadline) + ")." };
+  }
+
+  function bondStatus(b) {
+    var deadline = addDays(b.received, BOND_WINDOW_DAYS);
+    if (b.lodged) {
+      var lodgedDate = new Date(b.lodged + "T00:00:00");
+      if (lodgedDate <= deadline) return { cls: "ok", label: "Lodged on time", flag: null };
+      var lateBy = daysBetween(deadline, lodgedDate);
+      return { cls: "late", label: "Lodged late", flag: "Lodged " + lateBy + " day" + (lateBy === 1 ? "" : "s") + " after the 14-day deadline (" + fmt(deadline) + ")." };
+    }
+    var now = today();
+    if (now <= deadline) return { cls: "soon", label: "Pending, due " + fmt(deadline), flag: null };
+    var overdue = daysBetween(deadline, now);
+    var cls = "late", label = "Unlodged, " + overdue + " days overdue";
+    if (overdue >= 90) { cls = "severe"; label = "CRITICAL, " + overdue + " days unlodged"; }
+    else if (overdue >= 14) { cls = "late"; label = "Seriously overdue, " + overdue + " days"; }
+    return { cls: cls, label: label, flag: "Still not lodged, " + overdue + " day" + (overdue === 1 ? "" : "s") + " past the 14-day deadline (" + fmt(deadline) + ")." };
+  }
+
+  function renderTally() {
+    var s = state();
+    var trustLate = s.trust.filter(function (t) { return trustStatus(t).cls === "late"; }).length;
+    var bondOverdue = s.bonds.filter(function (b) { var st = bondStatus(b); return st.cls === "late" || st.cls === "severe"; }).length;
+    var bondCritical = s.bonds.filter(function (b) { return bondStatus(b).cls === "severe"; }).length;
+    var html = "";
+    html += tallyCard(trustLate, "Trust receipts flagged");
+    html += tallyCard(bondOverdue, "Bonds overdue");
+    html += tallyCard(bondCritical, "Bonds in critical range (90+ days)");
+    document.getElementById("tally-root").innerHTML = html;
+  }
+  function tallyCard(num, label) {
+    return '<div class="tally"><div class="tally-num">' + num + '</div><div class="tally-label">' + escapeHtml(label) + '</div></div>';
+  }
+
+  function renderTrust() {
+    var s = state();
+    var html = "";
+    s.trust.slice().sort(function (a, b) { return a.received < b.received ? -1 : 1; }).forEach(function (t) {
+      var st = trustStatus(t);
+      html += '<div class="item">';
+      html += '<div class="item-head"><span class="item-name">' + escapeHtml(t.desc) + '</span><span class="status ' + st.cls + '">' + escapeHtml(st.label) + '</span></div>';
+      html += '<div class="item-meta">Received ' + fmt(new Date(t.received + "T00:00:00")) + (t.recorded ? ", recorded " + fmt(new Date(t.recorded + "T00:00:00")) : "") + '</div>';
+      if (st.flag) html += '<div class="flag">' + escapeHtml(st.flag) + '</div>';
+      if (!t.recorded) html += '<div class="item-controls"><button type="button" class="fx-btn fx-btn-sm" data-trust-mark="' + t.id + '">Mark recorded today</button></div>';
+      html += '</div>';
+    });
+    document.getElementById("trust-root").innerHTML = html || '<div class="item"><span class="item-meta">No receipts logged yet.</span></div>';
+    Array.prototype.forEach.call(document.querySelectorAll("[data-trust-mark]"), function (el) {
+      el.addEventListener("click", function () {
+        var s2 = state();
+        var t = s2.trust.filter(function (x) { return x.id === el.dataset.trustMark; })[0];
+        if (t) { t.recorded = isoDate(new Date()); save(s2); renderAll(); }
+      });
+    });
+  }
+
+  function renderBonds() {
+    var s = state();
+    var html = "";
+    s.bonds.slice().sort(function (a, b) { return a.received < b.received ? -1 : 1; }).forEach(function (b) {
+      var st = bondStatus(b);
+      html += '<div class="item">';
+      html += '<div class="item-head"><span class="item-name">' + escapeHtml(b.desc) + '</span><span class="status ' + st.cls + '">' + escapeHtml(st.label) + '</span></div>';
+      html += '<div class="item-meta">Received ' + fmt(new Date(b.received + "T00:00:00")) + (b.lodged ? ", lodged " + fmt(new Date(b.lodged + "T00:00:00")) : "") + '</div>';
+      if (st.flag) html += '<div class="flag' + (st.cls === "severe" ? " severe" : "") + '">' + escapeHtml(st.flag) + '</div>';
+      if (!b.lodged) html += '<div class="item-controls"><button type="button" class="fx-btn fx-btn-sm" data-bond-mark="' + b.id + '">Mark lodged today</button></div>';
+      html += '</div>';
+    });
+    document.getElementById("bond-root").innerHTML = html || '<div class="item"><span class="item-meta">No bonds logged yet.</span></div>';
+    Array.prototype.forEach.call(document.querySelectorAll("[data-bond-mark]"), function (el) {
+      el.addEventListener("click", function () {
+        var s2 = state();
+        var b = s2.bonds.filter(function (x) { return x.id === el.dataset.bondMark; })[0];
+        if (b) { b.lodged = isoDate(new Date()); save(s2); renderAll(); }
+      });
+    });
+  }
+
+  function renderAll() { renderTally(); renderTrust(); renderBonds(); }
+
+  document.getElementById("trust-add-btn").addEventListener("click", function () {
+    var desc = document.getElementById("trust-desc").value.trim();
+    var date = document.getElementById("trust-date").value;
+    if (!desc || !date) return;
+    var s = state();
+    s.trust.push({ id: uid(), desc: desc, received: date, recorded: null });
+    save(s);
+    document.getElementById("trust-desc").value = "";
+    document.getElementById("trust-date").value = "";
+    renderAll();
+  });
+  document.getElementById("bond-add-btn").addEventListener("click", function () {
+    var desc = document.getElementById("bond-desc").value.trim();
+    var date = document.getElementById("bond-date").value;
+    if (!desc || !date) return;
+    var s = state();
+    s.bonds.push({ id: uid(), desc: desc, received: date, lodged: null });
+    save(s);
+    document.getElementById("bond-desc").value = "";
+    document.getElementById("bond-date").value = "";
+    renderAll();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
