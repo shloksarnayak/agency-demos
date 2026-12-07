@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pili Palas Nature World, annual pass renewal reminder queue (work sample)</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .fact-strip { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+  .fact { font-family: var(--mono); font-size: 0.74rem; padding: 0.45rem 0.75rem; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface-2); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+  .question-box { margin: 1.4rem 0; padding: 1rem 1.2rem; border-left: 3px solid var(--warn); background: var(--warn-bg); font-size: 0.9rem; color: var(--ink); line-height: 1.6; }
+  .question-box ul { margin: 0.5rem 0 0.2rem; padding-left: 1.2rem; }
+  .question-box cite { display: block; margin-top: 0.5rem; font-size: 0.76rem; color: var(--ink-2); font-style: normal; }
+  .stat-row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .stat-tile { flex: 1 1 180px; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 0.85rem 1rem; box-shadow: var(--shadow-sm); }
+  .stat-num { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; line-height: 1.1; }
+  .stat-label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+  .fx-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .fx-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .fx-tab.active { background: var(--ink); color: var(--surface); }
+  .fx-view { display: none; }
+  .fx-view.active { display: block; }
+  .board { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .row { background: var(--surface); padding: 0.95rem 1.1rem; display: grid; grid-template-columns: 1.4fr 1fr auto auto; gap: 1rem; align-items: center; }
+  .row-name { font-weight: 700; }
+  .row-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+  .row-due { font-family: var(--mono); font-size: 0.82rem; }
+  .status { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 999px; white-space: nowrap; text-align: center; }
+  .status.ok { color: var(--good); background: var(--good-bg); }
+  .status.soon { color: var(--warn); background: var(--warn-bg); }
+  .status.late { color: var(--hot); background: var(--hot-bg); }
+  .remind-btn { font: 700 0.72rem/1 var(--sans); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border: 2px solid var(--ink); background: var(--aqua); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .remind-btn:hover { transform: translateY(-1px); }
+  .remind-btn.sent { background: var(--surface-2); cursor: default; }
+  .remind-note { font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 520px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: #fff; color: var(--ink); }
+  .lookup-result { margin-top: 1.1rem; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--surface-2); }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.15rem; }
+  .lookup-result .lr-detail { font-size: 0.86rem; color: var(--ink-2); margin-top: 0.5rem; line-height: 1.5; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  @media (max-width: 700px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../">Annual pass &amp; membership renewal reminder queue</a> / Pili Palas Nature World</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Independent work sample, built for one real business</span>
+  <h1 class="fx-h1">Pili Palas Nature World: a renewal queue so an annual pass doesn't quietly lapse under new ownership</h1>
+  <p class="fx-lede">Pili Palas Nature World, a family attraction on Penmynydd Road, Menai Bridge, Isle of Anglesey (butterfly house, bird palace, small animal exhibits, soft play, outdoor park, cafe, gift shop, and children's birthday parties), changed hands on 1 April 2026: Companies House officer filings show founding directors Stephen Bell and Gwawr Townsend Bell, who had run it since the company's 2011 incorporation, resigned that day and were replaced by Dr Endaf Ap Ieuan and Sally Ann Ieuan. A North Wales Tourism news article dated 9 July 2026 independently confirms the same family purchased the attraction after the previous owners decided to retire. This page shows one small, concrete piece of what a new, non-attractions-background ownership team inherits without necessarily realising it: a clock on every annual pass they've sold, and no system flagging it before it lapses unrenewed.</p>
+  <div class="fact-strip">
+    <span class="fact">Pili Palas Nature World Limited, Co. No. 07547624</span>
+    <span class="fact">Penmynydd Road, Menai Bridge, Anglesey LL59 5RP</span>
+    <span class="fact">New owners since 1 Apr 2026 (Companies House)</span>
+    <span class="fact">Ticketing: DigiTickets + Payyo</span>
+    <span class="fact">Annual Pass: Adult &pound;69 &middot; Family-of-4 &pound;240</span>
+  </div>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Independent work sample, not affiliated with or endorsed by Pili Palas Nature World Limited.</strong> Every pass holder, name and reminder timestamp below is fictional and clearly for illustration only. "Send reminder" only logs a simulated timestamp in your own browser, nothing here emails or texts anyone. The business facts above and the admission/annual-pass prices used in the maths are drawn directly from Pili Palas's own published site (pilipalas.co.uk) and from the Companies House officers filing and North Wales Tourism article cited below, nothing here is invented about the business itself.</p></div>
+
+  <div class="question-box">
+    This is put to you as a question, not a diagnosis. No complaint, review pattern, or job posting was found that confirms annual-pass renewal tracking specifically is broken at Pili Palas today, and the previous fifteen-year ownership may well have had this well in hand. What is on the record is the ownership change itself, plus the fact that the business runs several time-pressured, easy-to-miss touchpoints across its ticketing, cafe, shop and party-booking revenue streams. Renewal reminders are one concrete example of that kind of touchpoint; post-visit review-request alerting and birthday-party booking confirmations (parties are non-refundable, minimum 10 children) are two others worth asking about just as much. This page builds the first one all the way through, as a real example of the kind of tool, not a claim about which one you actually need.
+    <cite>Companies House officers filing (directors Ap Ieuan appointed 1 April 2026, prior Bell directors resigned same date) and North Wales Tourism news article, 9 July 2026, naming the Ap Ieuan family's purchase; annual pass and admission prices from pilipalas.co.uk; DigiTickets/Payyo from pilipalas.digitickets.co.uk.</cite>
+  </div>
+
+  <div class="fx-tabs">
+    <button class="fx-tab active" data-view="office" type="button">Office view</button>
+    <button class="fx-tab" data-view="holder" type="button">Pass holder lookup</button>
+  </div>
+
+  <section class="fx-view active" id="view-office">
+    <section class="fx-card" style="display:flex; flex-direction:column; gap:1.2rem;">
+      <div>
+        <div style="font-family:var(--mono); font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);">Renewal revenue at stake (fictional sample pass holders)</div>
+        <div class="stat-row" id="stats-root" style="margin-top:0.7rem;"></div>
+      </div>
+    </section>
+
+    <section class="fx-card" style="display:flex; flex-direction:column; gap:1.4rem; margin-top:1.2rem;">
+      <div>
+        <div style="font-family:var(--mono); font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);">Annual pass renewal queue</div>
+        <p style="margin:0.5rem 0 0; font-size:0.86rem; color:var(--ink-2);">Sorted by urgency. Prices are Pili Palas's own published 2026 annual pass rates: Adult &pound;69, Family-of-4 &pound;240.</p>
+        <div id="board-root" class="board" style="margin-top:0.7rem;"></div>
+      </div>
+      <div><button class="fx-btn-ghost" id="reset-btn" type="button">Reset to sample data</button></div>
+    </section>
+  </section>
+
+  <section class="fx-view" id="view-holder">
+    <h2 class="fx-h2" style="margin-top:0;">Check your annual pass</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Pass reference</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. PP-ANN-1002">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Look up my pass</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try PP-ANN-1002 through PP-ANN-1006 from the office view's sample queue.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>It would read the real pass list from DigiTickets, not replace it.</b> Pili Palas's admissions and annual passes already run through DigiTickets (pilipalas.digitickets.co.uk) with Payyo handling card payment. This sits on top as a renewal-tracking layer, pulling the pass list and expiry dates DigiTickets already has.</div>
+      <div class="lim"><b>The reminder would be an actual email or text, sent automatically.</b> A set number of days before each pass's 12-month expiry, using whatever contact detail is already on the booking.</div>
+      <div class="lim"><b>The revenue-at-stake total is just addition.</b> Count of passes expiring soon or already lapsed, multiplied by the real &pound;69 / &pound;240 rates. It's meant to make the cost of doing nothing visible, not a forecast of actual lapses.</div>
+      <div class="lim"><b>This is one of three candidate directions, not the confirmed one.</b> Post-visit review-request alerting and birthday-party booking confirmation reminders are built the same way, on the same kind of narrow scope, if either turns out to matter more once asked about directly.</div>
+      <div class="lim"><b>Back to the general template: <a href="../../">Annual pass &amp; membership renewal reminder queue</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by Pili Palas Nature World Limited.</strong></p><p>Prepared by Shlok Sarnayak. Fictional pass-holder data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "fx-passrenewal-demo-pilipalas";
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtMoney(n) { return "£" + n.toFixed(2).replace(/\.00$/, ""); }
+  function fmtDate(d) { return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function fmtDateTime(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function addDays(iso, n) { var d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return d; }
+  function isoDaysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
+
+  function defaultData() {
+    return {
+      passes: [
+        { ref: "PP-ANN-1001", holder: "Sample Member A", type: "Adult annual pass", price: 69, purchased: isoDaysAgo(360) },
+        { ref: "PP-ANN-1002", holder: "Sample Family B", type: "Family-of-4 annual pass", price: 240, purchased: isoDaysAgo(350) },
+        { ref: "PP-ANN-1003", holder: "Sample Member C", type: "Adult annual pass", price: 69, purchased: isoDaysAgo(300) },
+        { ref: "PP-ANN-1004", holder: "Sample Family D", type: "Family-of-4 annual pass", price: 240, purchased: isoDaysAgo(20) },
+        { ref: "PP-ANN-1005", holder: "Sample Member E", type: "Adult annual pass", price: 69, purchased: isoDaysAgo(90) },
+        { ref: "PP-ANN-1006", holder: "Sample Family F", type: "Family-of-4 annual pass", price: 240, purchased: isoDaysAgo(410) }
+      ],
+      reminders: {}
+    };
+  }
+
+  var data = load();
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function expiry(p) { return addDays(p.purchased, 365); }
+  function daysLeft(p) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return Math.round((expiry(p) - today) / 86400000);
+  }
+  function statusOf(days) {
+    if (days < 0) return { cls: "late", label: "Lapsed" };
+    if (days <= 30) return { cls: "soon", label: "Due soon" };
+    return { cls: "ok", label: "Active" };
+  }
+
+  function renderStats() {
+    var dueSoonCount = 0, dueSoonRevenue = 0, lapsedCount = 0, lapsedRevenue = 0;
+    data.passes.forEach(function (p) {
+      var days = daysLeft(p);
+      if (days < 0) { lapsedCount++; lapsedRevenue += p.price; }
+      else if (days <= 30) { dueSoonCount++; dueSoonRevenue += p.price; }
+    });
+    var html = "";
+    html += '<div class="stat-tile"><div class="stat-num">' + dueSoonCount + '</div><div class="stat-label">Expiring within 30 days</div></div>';
+    html += '<div class="stat-tile"><div class="stat-num">' + fmtMoney(dueSoonRevenue) + '</div><div class="stat-label">Renewal revenue due soon</div></div>';
+    html += '<div class="stat-tile"><div class="stat-num">' + lapsedCount + '</div><div class="stat-label">Already lapsed</div></div>';
+    html += '<div class="stat-tile"><div class="stat-num">' + fmtMoney(lapsedRevenue) + '</div><div class="stat-label">Renewal revenue already lost</div></div>';
+    document.getElementById("stats-root").innerHTML = html;
+  }
+
+  function renderBoard() {
+    var root = document.getElementById("board-root");
+    var sorted = data.passes.slice().sort(function (a, b) { return daysLeft(a) - daysLeft(b); });
+    var html = "";
+    sorted.forEach(function (p) {
+      var days = daysLeft(p);
+      var st = statusOf(days);
+      var sentAt = data.reminders[p.ref];
+      var dueLabel = days < 0 ? ("Expired " + fmtDate(expiry(p))) : ("Expires " + fmtDate(expiry(p)) + " (" + days + "d)");
+      html += '<div class="row">' +
+        '<div><div class="row-name">' + escapeHtml(p.holder) + '</div><div class="row-sub">' + escapeHtml(p.type) + ' &middot; ' + fmtMoney(p.price) + '/yr &middot; ' + p.ref + '</div></div>' +
+        '<div class="row-due">' + dueLabel + '</div>' +
+        '<div class="status ' + st.cls + '">' + st.label + '</div>' +
+        '<div><button class="remind-btn' + (sentAt ? ' sent' : '') + '" data-ref="' + p.ref + '">' + (sentAt ? "Reminder sent ✓" : "Send reminder") + '</button>' +
+        (sentAt ? '<div class="remind-note">' + fmtDateTime(sentAt) + ' (simulated)</div>' : '<div class="remind-note">simulated, no message sent</div>') +
+        '</div></div>';
+    });
+    root.innerHTML = html;
+    Array.prototype.forEach.call(root.querySelectorAll(".remind-btn"), function (b) {
+      b.addEventListener("click", function () {
+        if (b.classList.contains("sent")) return;
+        data.reminders[b.dataset.ref] = Date.now();
+        save(); renderBoard();
+      });
+    });
+  }
+
+  function runLookup(refRaw) {
+    var ref = refRaw.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var p = data.passes.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!p) {
+      root.innerHTML = '<div class="lookup-result"><p class="not-found">No pass found for that reference.</p></div>';
+      return;
+    }
+    var days = daysLeft(p);
+    var st = statusOf(days);
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(p.holder) + '</h3><span class="status ' + st.cls + '">' + st.label + '</span>';
+    html += '<div class="lr-detail">' + escapeHtml(p.type) + ' &middot; ' + fmtMoney(p.price) + '/yr<br>' +
+      (days < 0 ? ("Expired " + fmtDate(expiry(p))) : ("Expires " + fmtDate(expiry(p)) + ", " + days + " day" + (days === 1 ? "" : "s") + " left")) + '</div>';
+    if (data.reminders[p.ref]) {
+      html += '<div class="lr-detail">Renewal reminder sent ' + fmtDateTime(data.reminders[p.ref]) + '.</div>';
+    }
+    html += '</div>';
+    root.innerHTML = html;
+  }
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    runLookup(document.getElementById("lookup-ref").value);
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the renewal queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderStats(); renderBoard();
+    document.getElementById("lookup-root").innerHTML = "";
+  });
+
+  document.querySelectorAll(".fx-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".fx-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".fx-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  renderStats();
+  renderBoard();
+})();
+</script>
+</body>
+</html>
