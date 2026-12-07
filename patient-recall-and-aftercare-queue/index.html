@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Patient recall &amp; aftercare reminder queue template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .stat-row { display: flex; flex-wrap: wrap; gap: 0.8rem; }
+  .stat-tile { flex: 1 1 180px; background: var(--surface); border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 0.85rem 1rem; box-shadow: var(--shadow-sm); }
+  .stat-num { font-family: var(--serif); font-size: 1.55rem; font-weight: 700; line-height: 1.1; }
+  .stat-label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin-top: 0.2rem; }
+  .fx-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .fx-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .fx-tab.active { background: var(--ink); color: var(--surface); }
+  .fx-view { display: none; }
+  .fx-view.active { display: block; }
+  .kind-filter { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .kind-chip { font: inherit; font-size: 0.76rem; font-weight: 700; padding: 0.4rem 0.8rem; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .kind-chip.active { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .board { display: flex; flex-direction: column; gap: 1px; background: var(--rule); border-radius: var(--radius-md); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .row { background: var(--surface); padding: 0.95rem 1.1rem; display: grid; grid-template-columns: 1.5fr 1fr 1fr auto auto; gap: 1rem; align-items: center; }
+  .row-name { font-weight: 700; }
+  .row-sub { font-size: 0.78rem; color: var(--muted); margin-top: 0.15rem; }
+  .row-kind { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2); }
+  .row-due { font-family: var(--mono); font-size: 0.82rem; }
+  .status { font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 999px; white-space: nowrap; text-align: center; }
+  .status.ok { color: var(--good); background: var(--good-bg); }
+  .status.soon { color: var(--warn); background: var(--warn-bg); }
+  .status.late { color: var(--hot); background: var(--hot-bg); }
+  .remind-btn { font: 700 0.72rem/1 var(--sans); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); border: 2px solid var(--ink); background: var(--aqua); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .remind-btn:hover { transform: translateY(-1px); }
+  .remind-btn.sent { background: var(--surface-2); cursor: default; }
+  .remind-note { font-size: 0.68rem; color: var(--muted); margin-top: 0.2rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 520px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink); border-radius: var(--radius-sm); background: #fff; color: var(--ink); }
+  .lookup-result { margin-top: 1.1rem; padding: 1rem 1.1rem; border-radius: var(--radius-sm); background: var(--surface-2); }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.15rem; }
+  .lookup-result .lr-detail { font-size: 0.86rem; color: var(--ink-2); margin-top: 0.5rem; line-height: 1.5; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  @media (max-width: 820px) { .row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Patient recall &amp; aftercare reminder queue</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">Catch an overdue recall or aftercare check before the patient just drifts away</h1>
+  <p class="fx-lede">Any practice that sees patients on a repeating cycle, a routine check, a review a few weeks after a fitting or procedure, tends to track the individual appointment fine and then lose track of the clock afterwards: nothing flags a patient who is overdue for their next recall or aftercare review until they simply do not rebook. This page uses fictional sample patients to show a queue that flags two kinds of due dates by urgency, a routine recall cycle and a shorter aftercare follow-up, plus a self-serve lookup a patient could use to check when they are next due.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> "Send reminder" only logs a simulated timestamp in your own browser, nothing here emails, texts, or calls anyone, and nothing here touches clinical records. A real build reads the recall and follow-up dates from whatever already holds the patient list, a practice-management system, a diary, or a spreadsheet, and adds the reminder-tracking layer on top without replacing it.</p></div>
+
+  <div class="fx-tabs">
+    <button class="fx-tab active" data-view="office" type="button">Office view</button>
+    <button class="fx-tab" data-view="patient" type="button">Patient lookup</button>
+  </div>
+
+  <section class="fx-view active" id="view-office">
+    <section class="fx-card" style="display:flex; flex-direction:column; gap:1.2rem;">
+      <div>
+        <div style="font-family:var(--mono); font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);">Recall &amp; aftercare load (fictional sample patients)</div>
+        <div class="stat-row" id="stats-root" style="margin-top:0.7rem;"></div>
+      </div>
+    </section>
+
+    <section class="fx-card" style="display:flex; flex-direction:column; gap:1.4rem; margin-top:1.2rem;">
+      <div>
+        <div style="font-family:var(--mono); font-size:0.72rem; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted);">Recall &amp; aftercare queue</div>
+        <div class="kind-filter" id="kind-filter" style="margin-top:0.7rem;">
+          <button class="kind-chip active" data-kind="all" type="button">All</button>
+          <button class="kind-chip" data-kind="recall" type="button">Sight test recall</button>
+          <button class="kind-chip" data-kind="aftercare" type="button">Contact lens aftercare</button>
+        </div>
+        <div id="board-root" class="board"></div>
+      </div>
+      <div><button class="fx-btn-ghost" id="reset-btn" type="button">Reset to sample data</button></div>
+    </section>
+  </section>
+
+  <section class="fx-view" id="view-patient">
+    <h2 class="fx-h2" style="margin-top:0;">Check when you are next due</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Patient reference</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. REF-1002">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Look up my next due date</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try REF-1002 through REF-1007 from the office view's sample queue.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The reminder is sent from the office view here.</b> A real build emails, texts, or prints a recall letter automatically a configurable number of days before each patient's recall or aftercare date, using whatever patient list the practice already keeps, not a separate system to maintain.</div>
+      <div class="lim"><b>Recall and aftercare are tracked as two separate cadences.</b> A routine sight test recall and a short post-fitting aftercare check run on different schedules for the same patient, and a reminder tool that only handles one of them misses the other.</div>
+      <div class="lim"><b>This only tracks reminder timing, nothing clinical.</b> It does not touch test results, prescriptions, or any clinical record, and it does not change when a recall or aftercare date is clinically appropriate, that stays the practice's own decision, entered once per patient.</div>
+      <div class="lim"><b>Keeping the first version narrow is deliberate.</b> This tracks due dates and sends the reminder, it does not book the appointment or take a payment.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional patient data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "fx-recallaftercare-demo-generic";
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(d) { return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }); }
+  function fmtDateTime(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function isoDaysAgo(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
+  function isoDaysFromNow(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
+  function kindLabel(k) { return k === "recall" ? "Sight test recall" : "Contact lens aftercare"; }
+
+  function defaultData() {
+    return {
+      patients: [
+        { ref: "REF-1001", name: "Sample Patient A", kind: "recall", lastEvent: isoDaysAgo(760), due: isoDaysAgo(30) },
+        { ref: "REF-1002", name: "Sample Patient B", kind: "aftercare", lastEvent: isoDaysAgo(20), due: isoDaysAgo(6) },
+        { ref: "REF-1003", name: "Sample Patient C", kind: "recall", lastEvent: isoDaysAgo(700), due: isoDaysFromNow(10) },
+        { ref: "REF-1004", name: "Sample Patient D", kind: "aftercare", lastEvent: isoDaysAgo(10), due: isoDaysFromNow(4) },
+        { ref: "REF-1005", name: "Sample Patient E", kind: "recall", lastEvent: isoDaysAgo(600), due: isoDaysFromNow(120) },
+        { ref: "REF-1006", name: "Sample Patient F", kind: "aftercare", lastEvent: isoDaysAgo(3), due: isoDaysFromNow(11) },
+        { ref: "REF-1007", name: "Sample Patient G", kind: "recall", lastEvent: isoDaysAgo(740), due: isoDaysAgo(2) }
+      ],
+      reminders: {}
+    };
+  }
+
+  var data = load();
+  var activeKind = "all";
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function dueDateObj(p) { return new Date(p.due + "T00:00:00"); }
+  function daysLeft(p) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    return Math.round((dueDateObj(p) - today) / 86400000);
+  }
+  function statusOf(days) {
+    if (days < 0) return { cls: "late", label: "Overdue" };
+    if (days <= 30) return { cls: "soon", label: "Due soon" };
+    return { cls: "ok", label: "On track" };
+  }
+
+  function renderStats() {
+    var recallOverdue = 0, aftercareOverdue = 0, dueSoon = 0, total = data.patients.length;
+    data.patients.forEach(function (p) {
+      var days = daysLeft(p);
+      if (days < 0) { if (p.kind === "recall") recallOverdue++; else aftercareOverdue++; }
+      else if (days <= 30) dueSoon++;
+    });
+    var html = "";
+    html += '<div class="stat-tile"><div class="stat-num">' + recallOverdue + '</div><div class="stat-label">Overdue sight test recalls</div></div>';
+    html += '<div class="stat-tile"><div class="stat-num">' + aftercareOverdue + '</div><div class="stat-label">Overdue aftercare checks</div></div>';
+    html += '<div class="stat-tile"><div class="stat-num">' + dueSoon + '</div><div class="stat-label">Due within 30 days</div></div>';
+    html += '<div class="stat-tile"><div class="stat-num">' + total + '</div><div class="stat-label">Patients tracked (sample)</div></div>';
+    document.getElementById("stats-root").innerHTML = html;
+  }
+
+  function renderBoard() {
+    var root = document.getElementById("board-root");
+    var filtered = data.patients.filter(function (p) { return activeKind === "all" || p.kind === activeKind; });
+    var sorted = filtered.slice().sort(function (a, b) { return daysLeft(a) - daysLeft(b); });
+    var html = "";
+    sorted.forEach(function (p) {
+      var days = daysLeft(p);
+      var st = statusOf(days);
+      var sentAt = data.reminders[p.ref];
+      var dueLabel = days < 0 ? ("Due " + fmtDate(dueDateObj(p))) : ("Due " + fmtDate(dueDateObj(p)) + " (" + days + "d)");
+      html += '<div class="row">' +
+        '<div><div class="row-name">' + escapeHtml(p.name) + '</div><div class="row-sub">' + p.ref + '</div></div>' +
+        '<div class="row-kind">' + kindLabel(p.kind) + '</div>' +
+        '<div class="row-due">' + dueLabel + '</div>' +
+        '<div class="status ' + st.cls + '">' + st.label + '</div>' +
+        '<div><button class="remind-btn' + (sentAt ? ' sent' : '') + '" data-ref="' + p.ref + '">' + (sentAt ? "Reminder sent ✓" : "Send reminder") + '</button>' +
+        (sentAt ? '<div class="remind-note">' + fmtDateTime(sentAt) + ' (simulated)</div>' : '<div class="remind-note">simulated, no message sent</div>') +
+        '</div></div>';
+    });
+    root.innerHTML = html || '<div class="row"><div class="row-sub">No patients match this filter.</div></div>';
+    Array.prototype.forEach.call(root.querySelectorAll(".remind-btn"), function (b) {
+      b.addEventListener("click", function () {
+        if (b.classList.contains("sent")) return;
+        data.reminders[b.dataset.ref] = Date.now();
+        save(); renderBoard();
+      });
+    });
+  }
+
+  function runLookup(refRaw) {
+    var ref = refRaw.trim().toUpperCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref) { root.innerHTML = ""; return; }
+    var p = data.patients.filter(function (x) { return x.ref.toUpperCase() === ref; })[0];
+    if (!p) {
+      root.innerHTML = '<div class="lookup-result"><p class="not-found">No patient found for that reference.</p></div>';
+      return;
+    }
+    var days = daysLeft(p);
+    var st = statusOf(days);
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(p.name) + '</h3><span class="status ' + st.cls + '">' + st.label + '</span>';
+    html += '<div class="lr-detail">' + kindLabel(p.kind) + '<br>' +
+      (days < 0 ? ("Was due " + fmtDate(dueDateObj(p))) : ("Due " + fmtDate(dueDateObj(p)) + ", " + days + " day" + (days === 1 ? "" : "s") + " away")) + '</div>';
+    if (data.reminders[p.ref]) {
+      html += '<div class="lr-detail">Reminder sent ' + fmtDateTime(data.reminders[p.ref]) + '.</div>';
+    }
+    html += '</div>';
+    root.innerHTML = html;
+  }
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    runLookup(document.getElementById("lookup-ref").value);
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the recall and aftercare queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderStats(); renderBoard();
+    document.getElementById("lookup-root").innerHTML = "";
+  });
+
+  document.querySelectorAll(".fx-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".fx-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".fx-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  document.querySelectorAll(".kind-chip").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".kind-chip").forEach(function (b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      activeKind = btn.dataset.kind;
+      renderBoard();
+    });
+  });
+
+  renderStats();
+  renderBoard();
+})();
+</script>
+</body>
+</html>
