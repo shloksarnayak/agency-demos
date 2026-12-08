@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Status notification pipeline: working example for Wright &amp; Lord Solicitors</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.4rem; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+  .job-row { border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 0.8rem; background: var(--surface-2); }
+  .job-row:last-child { margin-bottom: 0; }
+  .job-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; }
+  .job-head h4 { margin: 0; font-size: 0.98rem; font-family: var(--serif); }
+  .job-meta { font-size: 0.78rem; color: var(--muted); }
+  .stage-pill { display: inline-block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; background: var(--brand-soft); color: var(--brand); padding: 0.22rem 0.6rem; border-radius: 999px; }
+  .office-tag { display: inline-block; background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink-2); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.2rem 0.55rem; border-radius: 5px; margin-left: 0.4rem; }
+  .job-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.15rem; }
+  .btn-sm { font: inherit; font-size: 0.78rem; padding: 0.4rem 0.7rem; border-radius: var(--radius-sm); border: 1px solid var(--rule); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+  .btn-sm:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .lookup-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  input[type="text"].wide { flex: 1; min-width: 12rem; font: inherit; font-size: 0.92rem; padding: 0.65rem 0.85rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); }
+  input[type="text"].wide:focus { outline: none; border-color: var(--brand); }
+  .lookup-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .lookup-empty { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-top: 0.8rem; }
+
+  .matter-summary { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+  .matter-summary h4 { margin: 0; font-size: 1rem; font-family: var(--serif); }
+
+  .thread { border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface-2); padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.7rem; max-height: 22rem; overflow-y: auto; }
+  .bubble { align-self: flex-start; max-width: 94%; background: var(--surface-raised); border: 1px solid var(--rule); border-radius: 0.9rem 0.9rem 0.9rem 0.2rem; padding: 0.65rem 0.85rem; }
+  .bubble-text { font-size: 0.88rem; line-height: 1.5; color: var(--ink); }
+  .bubble-meta { font-size: 0.68rem; color: var(--muted); margin-top: 0.3rem; font-family: var(--mono); }
+  .thread-empty { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+
+  .still-call { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed var(--rule); font-size: 0.8rem; color: var(--ink-2); }
+
+  .sample-tag { display: inline-block; background: var(--brand-soft); color: var(--brand); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.25rem 0.6rem; border-radius: 5px; margin-bottom: 0.9rem; }
+
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .panel-title { font-size: 1rem; margin: 0 0 0.9rem; font-family: var(--serif); }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../index.html">Status notification pipeline</a> / Wright &amp; Lord Solicitors</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Working example, built for Wright &amp; Lord Solicitors</span>
+  <h1 class="fx-h1">A status check a client can do themselves, without putting down the phone on the office they already trust</h1>
+  <p class="fx-lede">Wright &amp; Lord Solicitors marked 25 years of trading in January 2026, now working across three offices in Morecambe, Lancaster, and Milnthorpe. A direct review of the firm's own site found no client portal, case-status tracker, or online booking anywhere, for conveyancing or any of its other six practice areas: a client checking on a purchase, sale, or re-mortgage has to phone, email, or call in. No complaint or review pattern was found for this firm specifically, so this isn't a claim that anything is broken. It's a narrower question: for a three-office firm at this stage, would an optional self-service check for where a conveyancing matter stands, sitting alongside the phone and email contact the firm already offers, cut down on the "any update?" calls each office fields. This example is scoped to conveyancing and re-mortgaging only, the firm's highest-volume work, not a case-management platform for every practice area.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice">
+    <p><strong>What's real:</strong> Wright &amp; Lord Solicitors Ltd (SRA no. 519292, active; Companies House company 07029178, active, incorporated 2009 as the current entity, trading since 2001) operates from three offices: Morecambe (head office, 63 Victoria Street), Lancaster (19 Castle Hill), and Milnthorpe, Cumbria (37 Beetham Road). Five SRA-registered solicitors are named on the firm's record: Christopher Gates, Claire Dawson, Lynne Lord, Stephen Nicholas Wright, and Zoe Leanne Riley. The firm marked its 25th anniversary in January 2026, reported by Lancashire Business View, Today's Conveyancer, and Beyond Radio, with director Stephen Wright quoted: "Reaching 25 years gives us a moment to reflect. We're incredibly proud of what we have achieved so far." A direct review of wrightandlord.com found no client portal, case-status tracker, or online booking for any of the firm's seven practice areas (conveyancing and re-mortgaging, commercial/corporate, disputes and litigation, employment, family, landlord and tenant, and wills, probate and power of attorney): visitors are directed to phone, email, or visit in person. A search of the Law Society Gazette jobs board, FindAJob, and general web search turned up no current or past vacancies under this firm's name. No complaint, negative review, or stated pain point was found for this specific firm anywhere searched (a fetch of reviewsolicitors.co.uk's review page for the Morecambe office returned HTTP 403 and could not be checked); this example is built on the anniversary milestone and the absence of any client-facing tooling, not on a documented service problem. UK legal-tech providers including Clio and the Access Group's Legal client portal already market case-tracking and client-portal products to firms of this size; Access Group's own marketing states it is used by "over 35% of all UK law firms," a vendor claim, not independently verified here.</p>
+  </div>
+  <div class="fx-notice">
+    <p><strong>What's illustrative:</strong> the matters, client names, and contact details below are a fictional sample, not real Wright &amp; Lord clients or files. Nothing here sends a real email, text, or letter. This shows what a client would see when checking a matter themselves, and what a fee earner would see when marking progress. A real build connects to whatever system the firm's conveyancers already use to track a file, and sends through an actual email/SMS service.</p>
+  </div>
+
+  <div class="split">
+    <div class="fx-card">
+      <h3 class="panel-title">Fee earner view: update a matter</h3>
+      <span class="sample-tag">Sample matters, fictional</span>
+      <div id="shop-root"></div>
+    </div>
+
+    <div class="fx-card">
+      <h3 class="panel-title">What the client sees: check a matter</h3>
+      <div class="lookup-row">
+        <input type="text" class="wide" id="lookup-input" placeholder="Matter reference or email on file">
+        <button class="btn-sm" id="lookup-btn">Check status</button>
+      </div>
+      <p class="lookup-hint">Try WL-7001, WL-7002, WL-7003, or sample.clientd@example.com</p>
+      <div id="lookup-result"></div>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="fx-h2">What I'd flag before you roll this out anywhere else</h2>
+    <div class="limits">
+      <div class="lim"><b>Nothing here sends a real email, text, or letter.</b> A real build needs an actual email/SMS service, for example SendGrid or Twilio, wired to whatever field your conveyancers already update across the three offices to mark a matter's stage.</div>
+      <div class="lim"><b>This adds a self-service option alongside the phone, email, and in-person contact your site already offers, it doesn't replace it.</b> The 25th-anniversary coverage credits the firm's personal, approachable approach for its longevity; a client who'd rather call stays able to, nothing here takes that away.</div>
+      <div class="lim"><b>Deliberately scoped to residential conveyancing and re-mortgaging only,</b> the firm's highest-volume, most time-pressured work, not all seven of your practice areas. Wider scope would mean agreeing a separate set of milestones with each department.</div>
+      <div class="lim"><b>Matters are tagged by office, Morecambe, Lancaster, or Milnthorpe,</b> so a client or the firm can see at a glance which office is handling a file. Nothing on wrightandlord.com today, phone, email, or an in-person visit, surfaces that.</div>
+      <div class="lim"><b>No complaint or negative review pattern turned up anywhere searched for this firm specifically; a review-site fetch (reviewsolicitors.co.uk) was blocked outright.</b> This example rests on the anniversary milestone and the absence of client-facing tooling, not on a documented service gap, and the stages shown are typical for a conveyancing file, not copied from your actual process, a real build should confirm the exact stages with your own conveyancers.</div>
+      <div class="lim"><b>UK legal-tech products such as Clio and the Access Group's Legal client portal already market exactly this kind of case-tracking</b> (Access Group's own marketing claims "over 35% of all UK law firms," unverified here); a narrow, bespoke add-on matching one practice area is the honest pitch, not a platform replacement.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer">
+  <p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p>
+  <p>Prepared by Shlok Sarnayak for Wright &amp; Lord Solicitors. The SRA and Companies House details, the anniversary coverage, and the absence of any client-facing case-status tool on wrightandlord.com are drawn from direct verification of public sources. Matter, client, and contact data below is a fictional sample, not connected to any real file.</p>
+</footer>
+
+<script>
+(function () {
+  var STORAGE_KEY = "wl-status-pipeline-matters-v1";
+
+  var STAGES = ["Instructions received, file opened", "Searches ordered", "Enquiries raised, mortgage offer awaited", "Exchange of contracts", "Completion"];
+  var MESSAGES = [null,
+    function (j) { return "Searches have been ordered for " + j.property + ". We'll notify you again once enquiries are raised."; },
+    function (j) { return "Enquiries have been raised for " + j.property + ". We're now working toward exchange of contracts."; },
+    function (j) { return "Contracts have been exchanged for " + j.property + ". Completion is set for the agreed date."; },
+    function (j) { return "Completion has taken place on " + j.property + ". Thank you for instructing Wright & Lord."; }
+  ];
+
+  function seedMatters() {
+    var now = 1764547200000; // fixed reference timestamp so the demo is deterministic
+    return [
+      {
+        id: "WL-7001",
+        client: "Sample Client A (Purchaser)",
+        contact: "sample.clienta@example.com",
+        office: "Morecambe",
+        property: "14 Marine Road East, Morecambe (Purchase)",
+        stage: 3,
+        notifications: [
+          { text: "Searches have been ordered for 14 Marine Road East, Morecambe (Purchase). We'll notify you again once enquiries are raised.", at: now },
+          { text: "Enquiries have been raised for 14 Marine Road East, Morecambe (Purchase). We're now working toward exchange of contracts.", at: now + 3600000 },
+          { text: "Contracts have been exchanged for 14 Marine Road East, Morecambe (Purchase). Completion is set for the agreed date.", at: now + 7200000 }
+        ]
+      },
+      {
+        id: "WL-7002",
+        client: "Sample Client B (Seller)",
+        contact: "sample.clientb@example.com",
+        office: "Lancaster",
+        property: "8 China Street, Lancaster (Sale)",
+        stage: 4,
+        notifications: [
+          { text: "Searches have been ordered for 8 China Street, Lancaster (Sale). We'll notify you again once enquiries are raised.", at: now },
+          { text: "Enquiries have been raised for 8 China Street, Lancaster (Sale). We're now working toward exchange of contracts.", at: now + 3600000 },
+          { text: "Contracts have been exchanged for 8 China Street, Lancaster (Sale). Completion is set for the agreed date.", at: now + 7200000 },
+          { text: "Completion has taken place on 8 China Street, Lancaster (Sale). Thank you for instructing Wright & Lord.", at: now + 10800000 }
+        ]
+      },
+      {
+        id: "WL-7003",
+        client: "Sample Client C (Purchaser)",
+        contact: "sample.clientc@example.com",
+        office: "Milnthorpe",
+        property: "22 Beetham Road, Milnthorpe (Purchase)",
+        stage: 1,
+        notifications: [
+          { text: "Searches have been ordered for 22 Beetham Road, Milnthorpe (Purchase). We'll notify you again once enquiries are raised.", at: now }
+        ]
+      },
+      {
+        id: "WL-7004",
+        client: "Sample Client D (Re-mortgage)",
+        contact: "sample.clientd@example.com",
+        office: "Morecambe",
+        property: "re-mortgage of 5 Lord Street, Morecambe",
+        stage: 2,
+        notifications: [
+          { text: "Searches have been ordered for re-mortgage of 5 Lord Street, Morecambe. We'll notify you again once enquiries are raised.", at: now },
+          { text: "Enquiries have been raised for re-mortgage of 5 Lord Street, Morecambe. We're now working toward exchange of contracts.", at: now + 3600000 }
+        ]
+      }
+    ];
+  }
+
+  function loadMatters() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    var seeded = seedMatters();
+    saveMatters(seeded);
+    return seeded;
+  }
+  function saveMatters(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+  var matters = loadMatters();
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+  function renderShop() {
+    var root = document.getElementById("shop-root");
+    var html = "";
+    matters.forEach(function (j) {
+      var atLast = j.stage >= STAGES.length - 1;
+      html += '<div class="job-row">';
+      html += '<div class="job-head"><h4>' + j.id + ' - ' + escapeHtml(j.client) + '</h4>';
+      html += '<span class="stage-pill">' + STAGES[j.stage] + '</span>';
+      html += '</div>';
+      html += '<div class="job-meta">' + escapeHtml(j.property) + '<span class="office-tag">' + escapeHtml(j.office) + '</span></div>';
+      html += '<div class="job-actions">';
+      html += '<button class="btn-sm" data-advance="' + j.id + '"' + (atLast ? " disabled" : "") + '>Advance to next milestone</button>';
+      html += '</div></div>';
+    });
+    root.innerHTML = html;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-advance]"), function (btn) {
+      btn.addEventListener("click", function () { advanceMatter(btn.dataset.advance); });
+    });
+  }
+
+  function advanceMatter(id) {
+    var j = matters.find(function (x) { return x.id === id; });
+    if (!j || j.stage >= STAGES.length - 1) return;
+    j.stage += 1;
+    var msg = MESSAGES[j.stage];
+    if (msg) j.notifications.push({ text: msg(j), at: Date.now() });
+    saveMatters(matters);
+    renderShop();
+    renderLookupIfShowing(id);
+  }
+
+  var lastLookupId = null;
+
+  function findMatter(query) {
+    var q = (query || "").trim().toLowerCase();
+    if (!q) return null;
+    return matters.find(function (j) {
+      if (j.id.toLowerCase() === q) return true;
+      if (j.contact && j.contact.toLowerCase() === q) return true;
+      return false;
+    }) || null;
+  }
+
+  function renderLookupIfShowing(id) {
+    if (lastLookupId === id) renderLookupResult(findMatter(id));
+  }
+
+  function renderLookupResult(j) {
+    var root = document.getElementById("lookup-result");
+    if (!j) {
+      root.innerHTML = '<p class="lookup-empty">No matter found for that reference or email. Double-check and try again, or call your office.</p>';
+      lastLookupId = null;
+      return;
+    }
+    lastLookupId = j.id;
+    var html = '<div class="matter-summary"><h4>' + j.id + ' - ' + escapeHtml(j.property) + '</h4>';
+    html += '<span class="stage-pill">' + STAGES[j.stage] + '</span>';
+    html += '<span class="office-tag">' + escapeHtml(j.office) + ' office</span>';
+    html += '</div>';
+    html += '<div class="thread">';
+    if (!j.notifications.length) {
+      html += '<p class="thread-empty">No messages yet for this matter.</p>';
+    } else {
+      var recipient = "Email to " + j.contact;
+      j.notifications.forEach(function (n) {
+        html += '<div class="bubble"><div class="bubble-text">' + escapeHtml(n.text) + '</div><div class="bubble-meta">' + escapeHtml(recipient) + ' &middot; ' + fmtTime(n.at) + '</div></div>';
+      });
+    }
+    html += '</div>';
+    html += '<div class="still-call">Prefer to speak to someone? This is an optional extra, not a replacement, email info@wrightandlord.com or contact your office directly, the same as you always could.</div>';
+    root.innerHTML = html;
+    var thread = root.querySelector(".thread");
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var q = document.getElementById("lookup-input").value;
+    renderLookupResult(findMatter(q));
+  });
+  document.getElementById("lookup-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      renderLookupResult(findMatter(this.value));
+    }
+  });
+
+  renderShop();
+})();
+</script>
+</body>
+</html>
