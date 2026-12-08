@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Status notification pipeline: working example for The Boss Partnership</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1.4rem; align-items: start; }
+  @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+  .job-row { border: 1px solid var(--rule); border-radius: var(--radius-sm); padding: 0.9rem 1rem; display: flex; flex-direction: column; gap: 0.55rem; margin-bottom: 0.8rem; background: var(--surface-2); }
+  .job-row:last-child { margin-bottom: 0; }
+  .job-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; }
+  .job-head h4 { margin: 0; font-size: 0.98rem; font-family: var(--serif); }
+  .job-meta { font-size: 0.78rem; color: var(--muted); }
+  .stage-pill { display: inline-block; font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.04em; text-transform: uppercase; background: var(--brand-soft); color: var(--brand); padding: 0.22rem 0.6rem; border-radius: 999px; }
+  .type-tag { display: inline-block; background: var(--surface-2); border: 1px solid var(--rule); color: var(--ink-2); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.2rem 0.55rem; border-radius: 5px; margin-left: 0.4rem; }
+  .job-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.15rem; }
+  .btn-sm { font: inherit; font-size: 0.78rem; padding: 0.4rem 0.7rem; border-radius: var(--radius-sm); border: 1px solid var(--rule); background: var(--surface-raised); color: var(--ink); cursor: pointer; }
+  .btn-sm:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .lookup-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  input[type="text"].wide { flex: 1; min-width: 12rem; font: inherit; font-size: 0.92rem; padding: 0.65rem 0.85rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); }
+  input[type="text"].wide:focus { outline: none; border-color: var(--brand); }
+  .lookup-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .lookup-empty { font-size: 0.88rem; color: var(--muted); font-style: italic; margin-top: 0.8rem; }
+
+  .matter-summary { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+  .matter-summary h4 { margin: 0; font-size: 1rem; font-family: var(--serif); }
+
+  .thread { border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface-2); padding: 0.9rem; display: flex; flex-direction: column; gap: 0.6rem; margin-top: 0.7rem; max-height: 22rem; overflow-y: auto; }
+  .bubble { align-self: flex-start; max-width: 94%; background: var(--surface-raised); border: 1px solid var(--rule); border-radius: 0.9rem 0.9rem 0.9rem 0.2rem; padding: 0.65rem 0.85rem; }
+  .bubble-text { font-size: 0.88rem; line-height: 1.5; color: var(--ink); }
+  .bubble-meta { font-size: 0.68rem; color: var(--muted); margin-top: 0.3rem; font-family: var(--mono); }
+  .thread-empty { font-size: 0.88rem; color: var(--muted); font-style: italic; }
+
+  .still-call { margin-top: 0.8rem; padding-top: 0.8rem; border-top: 1px dashed var(--rule); font-size: 0.8rem; color: var(--ink-2); }
+
+  .sample-tag { display: inline-block; background: var(--brand-soft); color: var(--brand); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.25rem 0.6rem; border-radius: 5px; margin-bottom: 0.9rem; }
+
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+  .panel-title { font-size: 1rem; margin: 0 0 0.9rem; font-family: var(--serif); }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../index.html">Status notification pipeline</a> / The Boss Partnership</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Working example, built for The Boss Partnership</span>
+  <h1 class="fx-h1">A filing-status check a client can do themselves, without putting down the phone on the practice they already trust</h1>
+  <p class="fx-lede">The Boss Partnership marked 21 years in business in February 2026, now a certified Xero Migration Specialist with a 10-14 person team. A direct review of the firm's own site found no client-facing way to check the status of a tax return, VAT return, or set of annual accounts: clients are directed to phone, email, a "Let's Talk" page, or a written quote-request form. No complaint or review pattern was found for this firm specifically, so this isn't a claim that anything is broken. It's a narrower question: during deadline-heavy periods, most notably the 31 January Self Assessment deadline, would an optional self-service check for where a filing stands, sitting alongside the phone and email contact the firm already offers, cut down on the "is it done yet?" calls and emails the team fields. This example is scoped to the three recurring filing types clients ask about most: Self Assessment tax returns, VAT returns, and annual accounts, not a practice-management platform for everything the firm does.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice">
+    <p><strong>What's real:</strong> The Boss Partnership (legal entity LAMK Limited, Companies House no. 08303598, active, incorporated 22 November 2012), a Chartered Certified Accountants practice regulated by ACCA, operates from 1 Parkside Court, Greenhough Road, Lichfield, Staffordshire WS13 7FE. Founder and Managing Partner Logan Khan. The firm marked 21 years in business, reported by the Greater Birmingham Chambers (18 February 2026). It is a certified Xero Migration Specialist (Silver partner) and offers compliance work (accounts, tax returns, VAT, payroll), bookkeeping and outsourced FD support, tax planning and advisory, and business exit planning. Team size is reported by two independent third-party sources: AccountingWeb calls it a "10-strong accountancy practice," while the firm's own Xero advisor profile lists 14 advisors; the firm's own site gives no headcount. A direct review of the firm's own site (homepage, /about-us/, /contact-us/, /get-a-quote/) found no client-facing status or document portal of any kind: clients are directed to phone, email, a "Let's Talk" contact page, or a written /get-a-quote/ intake form. No current or past job listings were found under this firm's name on general Lichfield job boards. No complaint, negative review, or stated pain point was found for this specific firm anywhere searched; VouchedFor shows a 4.9/5 rating from 24 reviews for Logan Khan. This example is built on the anniversary milestone, the firm's recurring deadline-season filing volume, and the absence of client-facing tooling, not on a documented service problem. UK accountancy practice-management vendors including IRIS Elements Practice Management/Senta and IRIS OpenSpace already market client-facing document/status portals to firms of this kind; nothing on The Boss Partnership's own site suggests it has adopted either.</p>
+  </div>
+  <div class="fx-notice">
+    <p><strong>What's illustrative:</strong> the filing references, client names, and contact details below are a fictional sample, not real Boss Partnership clients or filings, and no real financial figures or tax data appear anywhere on this page. Nothing here sends a real email, text, or letter. This shows what a client would see when checking a filing themselves, and what practice staff would see when marking progress. A real build connects to whatever system the practice already uses to track client engagements, not to Xero or any bookkeeping/filing software itself, and sends through an actual email/SMS service.</p>
+  </div>
+
+  <div class="split">
+    <div class="fx-card">
+      <h3 class="panel-title">Practice view: update a filing</h3>
+      <span class="sample-tag">Sample filings, fictional</span>
+      <div id="shop-root"></div>
+    </div>
+
+    <div class="fx-card">
+      <h3 class="panel-title">What the client sees: check a filing</h3>
+      <div class="lookup-row">
+        <input type="text" class="wide" id="lookup-input" placeholder="Filing reference or email on file">
+        <button class="btn-sm" id="lookup-btn">Check status</button>
+      </div>
+      <p class="lookup-hint">Try BP-2001, BP-2002, BP-2003, BP-2004, or sample.clienta@example.com</p>
+      <div id="lookup-result"></div>
+    </div>
+  </div>
+
+  <section>
+    <h2 class="fx-h2">What I'd flag before you roll this out anywhere else</h2>
+    <div class="limits">
+      <div class="lim"><b>Nothing here sends a real email, text, or letter.</b> A real build needs an actual email/SMS service, for example SendGrid or Twilio, wired to whatever system your team already uses to track an engagement, not to Xero or any filing software itself.</div>
+      <div class="lim"><b>This adds a self-service option alongside the phone, email, and get-a-quote contact your site already offers, it doesn't replace it.</b> A client who'd rather call or email stays able to; nothing here takes that away.</div>
+      <div class="lim"><b>Deliberately scoped to the three filing types clients ask about most during deadline season,</b> Self Assessment tax returns, VAT returns, and annual accounts, not a practice-management platform for payroll, bookkeeping, or advisory work.</div>
+      <div class="lim"><b>No complaint or negative review pattern turned up anywhere searched for this firm specifically; VouchedFor shows a 4.9/5 rating from 24 reviews for Logan Khan.</b> This example rests on the anniversary milestone and recurring deadline-season filing volume, not on a documented service gap, and the stages shown are typical of a filing's progress, not copied from your actual process. A real build should confirm the exact stages with your own team.</div>
+      <div class="lim"><b>Your firm is a certified Xero Migration Specialist, which is client bookkeeping software, a different thing from this.</b> This tool is a client-facing filing-status tracker; it doesn't touch Xero or any bookkeeping integration, and the pitch should stay precisely scoped to that distinction.</div>
+      <div class="lim"><b>UK practice-management vendors such as IRIS Elements Practice Management/Senta and IRIS OpenSpace already market exactly this kind of client portal to accountancy firms generally;</b> nothing on your own site suggests you've adopted either, so a narrow, bespoke add-on is the honest pitch, not a platform replacement.</div>
+      <div class="lim"><b>No real financial figures, tax data, or client information appear anywhere in this demo,</b> only a fictional reference number and name, reflecting the sensitivity of the data a regulated accountancy practice actually handles.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer">
+  <p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p>
+  <p>Prepared by Shlok Sarnayak for The Boss Partnership. The Companies House details, the anniversary coverage, and the absence of any client-facing filing-status tool on thebosspartnership.co.uk are drawn from direct verification of public sources. Filing, client, and contact data below is a fictional sample, not connected to any real engagement.</p>
+</footer>
+
+<script>
+(function () {
+  var STORAGE_KEY = "bp-status-pipeline-filings-v1";
+
+  var STAGES = ["Documents received", "Preparation in progress", "Partner review", "Filed", "Confirmation received"];
+  var MESSAGES = [null,
+    function (j) { return "We've started preparing your " + j.type + ". We'll notify you again once it reaches partner review."; },
+    function (j) { return "Your " + j.type + " is now with a partner for review."; },
+    function (j) { return "Your " + j.type + " has been filed with " + j.destination + "."; },
+    function (j) { return "Filing confirmation has been received for your " + j.type + ". Thank you for instructing The Boss Partnership."; }
+  ];
+
+  function seedFilings() {
+    var now = 1764547200000; // fixed reference timestamp so the demo is deterministic
+    return [
+      {
+        id: "BP-2001",
+        client: "Sample Client A",
+        contact: "sample.clienta@example.com",
+        type: "2025/26 Self Assessment tax return",
+        destination: "HMRC",
+        stage: 2,
+        notifications: [
+          { text: "We've started preparing your 2025/26 Self Assessment tax return. We'll notify you again once it reaches partner review.", at: now },
+          { text: "Your 2025/26 Self Assessment tax return is now with a partner for review.", at: now + 3600000 }
+        ]
+      },
+      {
+        id: "BP-2002",
+        client: "Sample Client B",
+        contact: "sample.clientb@example.com",
+        type: "Q3 VAT return",
+        destination: "HMRC",
+        stage: 4,
+        notifications: [
+          { text: "We've started preparing your Q3 VAT return. We'll notify you again once it reaches partner review.", at: now },
+          { text: "Your Q3 VAT return is now with a partner for review.", at: now + 3600000 },
+          { text: "Your Q3 VAT return has been filed with HMRC.", at: now + 7200000 },
+          { text: "Filing confirmation has been received for your Q3 VAT return. Thank you for instructing The Boss Partnership.", at: now + 10800000 }
+        ]
+      },
+      {
+        id: "BP-2003",
+        client: "Sample Client C",
+        contact: "sample.clientc@example.com",
+        type: "annual accounts",
+        destination: "Companies House",
+        stage: 1,
+        notifications: [
+          { text: "We've started preparing your annual accounts. We'll notify you again once it reaches partner review.", at: now }
+        ]
+      },
+      {
+        id: "BP-2004",
+        client: "Sample Client D",
+        contact: "sample.clientd@example.com",
+        type: "2025/26 Self Assessment tax return",
+        destination: "HMRC",
+        stage: 0,
+        notifications: []
+      }
+    ];
+  }
+
+  function loadFilings() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) {}
+    var seeded = seedFilings();
+    saveFilings(seeded);
+    return seeded;
+  }
+  function saveFilings(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+  var filings = loadFilings();
+
+  function fmtTime(ts) {
+    var d = new Date(ts);
+    return d.toLocaleDateString() + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+
+  function renderShop() {
+    var root = document.getElementById("shop-root");
+    var html = "";
+    filings.forEach(function (j) {
+      var atLast = j.stage >= STAGES.length - 1;
+      html += '<div class="job-row">';
+      html += '<div class="job-head"><h4>' + j.id + ' - ' + escapeHtml(j.client) + '</h4>';
+      html += '<span class="stage-pill">' + STAGES[j.stage] + '</span>';
+      html += '</div>';
+      html += '<div class="job-meta">' + escapeHtml(j.type) + '<span class="type-tag">' + escapeHtml(j.destination) + '</span></div>';
+      html += '<div class="job-actions">';
+      html += '<button class="btn-sm" data-advance="' + j.id + '"' + (atLast ? " disabled" : "") + '>Advance to next milestone</button>';
+      html += '</div></div>';
+    });
+    root.innerHTML = html;
+    Array.prototype.forEach.call(root.querySelectorAll("[data-advance]"), function (btn) {
+      btn.addEventListener("click", function () { advanceFiling(btn.dataset.advance); });
+    });
+  }
+
+  function advanceFiling(id) {
+    var j = filings.find(function (x) { return x.id === id; });
+    if (!j || j.stage >= STAGES.length - 1) return;
+    j.stage += 1;
+    var msg = MESSAGES[j.stage];
+    if (msg) j.notifications.push({ text: msg(j), at: Date.now() });
+    saveFilings(filings);
+    renderShop();
+    renderLookupIfShowing(id);
+  }
+
+  var lastLookupId = null;
+
+  function findFiling(query) {
+    var q = (query || "").trim().toLowerCase();
+    if (!q) return null;
+    return filings.find(function (j) {
+      if (j.id.toLowerCase() === q) return true;
+      if (j.contact && j.contact.toLowerCase() === q) return true;
+      return false;
+    }) || null;
+  }
+
+  function renderLookupIfShowing(id) {
+    if (lastLookupId === id) renderLookupResult(findFiling(id));
+  }
+
+  function renderLookupResult(j) {
+    var root = document.getElementById("lookup-result");
+    if (!j) {
+      root.innerHTML = '<p class="lookup-empty">No filing found for that reference or email. Double-check and try again, or call your office.</p>';
+      lastLookupId = null;
+      return;
+    }
+    lastLookupId = j.id;
+    var html = '<div class="matter-summary"><h4>' + j.id + ' - ' + escapeHtml(j.type) + '</h4>';
+    html += '<span class="stage-pill">' + STAGES[j.stage] + '</span>';
+    html += '<span class="type-tag">' + escapeHtml(j.destination) + '</span>';
+    html += '</div>';
+    html += '<div class="thread">';
+    if (!j.notifications.length) {
+      html += '<p class="thread-empty">No messages yet for this filing.</p>';
+    } else {
+      var recipient = "Email to " + j.contact;
+      j.notifications.forEach(function (n) {
+        html += '<div class="bubble"><div class="bubble-text">' + escapeHtml(n.text) + '</div><div class="bubble-meta">' + escapeHtml(recipient) + ' &middot; ' + fmtTime(n.at) + '</div></div>';
+      });
+    }
+    html += '</div>';
+    html += '<div class="still-call">Prefer to speak to someone? This is an optional extra, not a replacement, email hello@thebosspartnership.co.uk or contact your office directly, the same as you always could.</div>';
+    root.innerHTML = html;
+    var thread = root.querySelector(".thread");
+    if (thread) thread.scrollTop = thread.scrollHeight;
+  }
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var q = document.getElementById("lookup-input").value;
+    renderLookupResult(findFiling(q));
+  });
+  document.getElementById("lookup-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      renderLookupResult(findFiling(this.value));
+    }
+  });
+
+  renderShop();
+})();
+</script>
+</body>
+</html>
