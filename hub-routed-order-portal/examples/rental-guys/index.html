@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f2e8">
+<title>Rental Guys: request equipment online, routed to the right branch (prototype)</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .field { margin-top: 1.15rem; }
+  .field-label { font-family: var(--mono); font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+  input[type="text"], input[type="date"] { font: inherit; font-size: .95rem; padding: .7rem .9rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); width: 100%; max-width: 26rem; }
+  input[type="text"]:focus, input[type="date"]:focus { outline: none; border-color: var(--brand); }
+  .date-row { display: flex; gap: .8rem; flex-wrap: wrap; }
+  .route-note { font-size: .82rem; color: var(--muted); margin-top: .5rem; }
+  .route-note b { color: var(--ink-2); }
+  .confirm { border-radius: var(--radius-md); background: var(--brand-soft); box-shadow: var(--shadow-inset); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .7rem; }
+  .confirm h3 { margin: 0; font-size: 1.05rem; color: var(--brand); font-family: var(--serif); font-weight: 600; }
+  .confirm dl { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+  .confirm dt { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .confirm dd { margin: 0 0 .45rem; font-size: .93rem; color: var(--ink); }
+  .load-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .7rem; margin: 1rem 0 1.3rem; }
+  .load-card { border: 1px solid var(--rule); border-radius: 16px; padding: .85rem .95rem; background: var(--surface); box-shadow: var(--shadow-sm); }
+  .load-card.is-central { border-color: var(--brand); background: var(--brand-soft); }
+  .load-card .loc-name { font-weight: 660; font-size: .86rem; }
+  .load-card .loc-count { font-family: var(--serif); font-size: 1.8rem; margin-top: .25rem; }
+  .load-card .loc-label { color: var(--muted); font-size: .7rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: .92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">FP</span><span class="fx-brand-name">FixPoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../index.html">Multi-hub order &amp; dispatch routing portal</a> / Rental Guys</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Working example, built for Rental Guys</span>
+  <h1 class="fx-h1">Request equipment online, routed to the right branch automatically</h1>
+  <p class="fx-lede">Rental Guys runs 13 branches across Northern California and northern Nevada. On the live catalog today, every equipment category page tells a visitor "Please call to confirm the final pricing... We recommend calling your local store or submitting a web quote for details," but the only non-phone option anywhere on the site is a bare "Call me back" form asking for just a name and phone number, no equipment, no dates, no jobsite, and no step on the site asks which of the 13 branches should actually handle the request. This prototype shows one combined form instead: equipment category, rental dates, and jobsite city, submitted once and routed automatically to whichever branch covers that city, or to a central inside-sales queue when it does not match one of the 13.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>What's real.</strong> The 13 branch cities, the single published company phone number, the "Please call to confirm the final pricing" banner text, and the equipment category names below are copied verbatim or checked directly against rentalguys.com's own live catalog and locations pages today, December 10, 2026. No store or branch selector, no combined quote-request form, and no "Request Quote," "Reserve," or "Check Availability" button were found anywhere on the live site; the closest things present are a per-item "Add to Cart" button on individual catalog product pages (which does not ask which branch should fulfill the order) and the name-and-phone-only "Call me back" form.</p></div>
+  <div class="fx-notice"><p><strong>What's illustrative.</strong> "Jordan Reyes" and every other requester name, every sample request already sitting in the branch queues below, and the open-request counts are fictional, invented for this prototype only. This page is not connected to Rental Guys' real phone lines, email, or any live system.</p></div>
+
+  <section>
+    <h2 class="fx-h2">1. Request equipment</h2>
+    <p style="color:var(--muted); font-size:.9rem; max-width:70ch;">Replaces browsing the catalog and then calling to confirm with one form that captures the job and routes itself to the right branch the moment it's submitted.</p>
+    <div class="fx-card" id="form-root"></div>
+  </section>
+
+  <section style="margin-top:2.2rem;">
+    <h2 class="fx-h2">2. Branch dispatch view</h2>
+    <p style="color:var(--muted); font-size:.9rem; max-width:70ch;">Every request lands here split by branch (or by the central queue when the jobsite doesn't match a branch city), so any location can see its own queue without calling around.</p>
+    <div class="load-grid" id="load-root"></div>
+    <button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button>
+  </section>
+
+  <section style="margin-top:2.4rem;">
+    <h2 class="fx-h2">Grounded in what's actually published</h2>
+    <div class="limits">
+      <div class="lim"><b>The gap, checked today.</b> Every category page on rentalguys.com's live catalog carries this exact banner: "Please call to confirm the final pricing. Availability may vary by location. We recommend calling your local store or submitting a web quote for details." Checked against the homepage, the full catalog, and the locations page today: no store/location switcher and no combined request form exist anywhere. The only CTAs found are a per-item "Add to Cart" (on individual product pages, with no branch selection) and a "Call me back" form (name and phone number only).</div>
+      <div class="lim"><b>A caveat on the earlier "broken catalog" finding.</b> Prior research for this lead captured a literal "No Items Found - Possible query error" message on specific Excavators product links. Rechecking today, the catalog pages reachable through the site's own current navigation (e.g. the live Excavators category) render real items and prices correctly. What does still reproduce today: the site has been redesigned, and old-style catalog links, the kind that would be bookmarked, emailed, or indexed by search from before the redesign, return that same "No Items Found" error or get redirected away with a "the referring page no longer exists" notice. Either way, the specific gap this prototype targets, one form to request equipment with dates and a jobsite, routed to the right branch, is unaffected by which catalog link happens to work on a given day: no such form exists on the live site today, full stop.</div>
+      <div class="lim"><b>13 real branches, one real routing gap.</b> Carson City NV, Chico CA, Eureka CA, Grass Valley CA, Orangevale CA, Paradise CA, Red Bluff CA, Redding CA, Reno NV, Sacramento CA, Susanville CA, Yuba City CA and Yreka CA are the exact 13 locations listed on Rental Guys' own locations page today. The jobsite-to-branch matching below only recognizes those 13 city names; anywhere else routes to the central queue, exactly the kind of case a real build would need Rental Guys' own staff to help map, since no published branch service-area boundaries exist to go on.</div>
+      <div class="lim"><b>Not a reservation or payment system.</b> This only captures the request and shows which branch it reached. Real-time equipment availability, pricing confirmation and payment stay exactly where they are today, a phone call with that branch, this just means the branch starts that call already knowing the equipment, dates and jobsite instead of starting from a blank "call me back."</div>
+      <div class="lim"><b>What a real build adds.</b> A production version would connect to whatever system Rental Guys' branches actually use to log requests today (or sit in front of the existing catalog's cart), add real branch notifications the moment a request lands, and confirm the city-to-branch boundaries with Rental Guys directly rather than relying on this prototype's approximate name matching.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer">
+  <p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by Rental Guys, Guy Rents Inc., or any related entity.</strong></p>
+  <p>Prepared by Shlok Sarnayak. Branch cities, phone number and catalog banner text verified against rentalguys.com today. Requester names, sample requests and queue counts are fictional, not connected to any live system.</p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "rg_branch_portal_v1";
+  var CENTRAL_PHONE = "(866) 768-5489";
+
+  var BRANCHES = [
+    { id: "carson-city", name: "Carson City, NV" },
+    { id: "chico", name: "Chico, CA" },
+    { id: "eureka", name: "Eureka, CA" },
+    { id: "grass-valley", name: "Grass Valley, CA" },
+    { id: "orangevale", name: "Orangevale, CA" },
+    { id: "paradise", name: "Paradise, CA" },
+    { id: "red-bluff", name: "Red Bluff, CA" },
+    { id: "redding", name: "Redding, CA" },
+    { id: "reno", name: "Reno, NV" },
+    { id: "sacramento", name: "Sacramento, CA" },
+    { id: "susanville", name: "Susanville, CA" },
+    { id: "yuba-city", name: "Yuba City, CA" },
+    { id: "yreka", name: "Yreka, CA" }
+  ];
+  var CENTRAL = { id: "central", name: "Central Inside-Sales Queue" };
+
+  var CATEGORIES = [
+    "Excavators", "Skid Steers / Compact Track Loaders", "Wheel Loaders",
+    "Aerial Work Platforms (Scissor & Boom Lifts)", "Telehandlers & Reach Forklifts",
+    "Compaction Equipment", "Light Towers & Generators", "Trenchers",
+    "Storage Containers", "Trailers & Accessories"
+  ];
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function uid(p) { return p + Math.random().toString(36).slice(2, 8); }
+  function todayStr() { return new Date().toISOString().slice(0, 10); }
+  function daysAgoStr(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
+
+  function normCity(s) {
+    return (s || "").toLowerCase().replace(/[^a-z]/g, "");
+  }
+  function matchBranch(jobsite) {
+    var n = normCity(jobsite);
+    if (!n) return null;
+    var hit = BRANCHES.filter(function (b) { return normCity(b.name).indexOf(n.split(" ")[0]) !== -1 || n.indexOf(normCity(b.name.split(",")[0])) !== -1; })[0];
+    return hit || null;
+  }
+  function destName(destId) {
+    if (destId === CENTRAL.id) return CENTRAL.name;
+    var m = BRANCHES.filter(function (b) { return b.id === destId; })[0];
+    return m ? m.name : destId;
+  }
+
+  function defaultData() {
+    return {
+      requests: [
+        { id: "r1", dest: "chico", category: "Excavators", jobsite: "Chico, CA", startDate: daysAgoStr(2), name: "Sample Customer A", status: "new", requestedAt: daysAgoStr(2) },
+        { id: "r2", dest: "reno", category: "Aerial Work Platforms (Scissor & Boom Lifts)", jobsite: "Reno, NV", startDate: daysAgoStr(1), name: "Sample Customer B", status: "new", requestedAt: daysAgoStr(1) },
+        { id: "r3", dest: "sacramento", category: "Trenchers", jobsite: "Sacramento, CA", startDate: daysAgoStr(4), name: "Sample Customer C", status: "contacted", requestedAt: daysAgoStr(4) },
+        { id: "r4", dest: "central", category: "Storage Containers", jobsite: "Willows, CA", startDate: daysAgoStr(1), name: "Sample Customer D", status: "new", requestedAt: daysAgoStr(1) },
+        { id: "r5", dest: "redding", category: "Compaction Equipment", jobsite: "Redding, CA", startDate: daysAgoStr(6), name: "Sample Customer E", status: "contacted", requestedAt: daysAgoStr(6) }
+      ]
+    };
+  }
+
+  function load() {
+    try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {} }
+  var data = load();
+
+  var formRoot = document.getElementById("form-root");
+  var loadRoot = document.getElementById("load-root");
+
+  var state = { category: null, jobsite: "", startDate: "", endDate: "", name: "", contact: "", submitted: false };
+
+  function canSubmit() {
+    return !!(state.category && state.jobsite.trim() && state.startDate && state.endDate && state.name.trim() && state.contact.trim());
+  }
+
+  function renderForm() {
+    if (state.submitted) { renderConfirm(); return; }
+    var html = "";
+
+    html += '<div class="field"><div class="field-label">Equipment category</div><div class="choices">';
+    CATEGORIES.forEach(function (c) { html += '<button class="fx-opt' + (state.category === c ? ' sel' : '') + '" style="padding:.55rem .85rem;" data-cat="' + escapeHtml(c) + '">' + escapeHtml(c) + '</button>'; });
+    html += '</div></div>';
+
+    html += '<div class="field"><div class="field-label">Jobsite city</div><input type="text" id="jobsite-input" list="branch-cities" placeholder="e.g. Chico, CA" value="' + state.jobsite.replace(/"/g, '&quot;') + '"><datalist id="branch-cities">';
+    BRANCHES.forEach(function (b) { html += '<option value="' + escapeHtml(b.name) + '">'; });
+    html += '</datalist>';
+    if (state.jobsite.trim()) {
+      var m = matchBranch(state.jobsite);
+      html += '<p class="route-note">' + (m ? 'Routes to <b>' + escapeHtml(m.name) + '</b>' : 'No branch matches this city, routes to the <b>Central Inside-Sales Queue</b> (' + CENTRAL_PHONE + ')') + '</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="field"><div class="field-label">Rental dates</div><div class="date-row">';
+    html += '<input type="date" id="start-date-input" value="' + state.startDate + '">';
+    html += '<input type="date" id="end-date-input" value="' + state.endDate + '">';
+    html += '</div></div>';
+
+    html += '<div class="field"><div class="field-label">Your name</div><input type="text" id="name-input" value="' + state.name.replace(/"/g, '&quot;') + '" placeholder="First and last name"></div>';
+    html += '<div class="field"><div class="field-label">Phone or email</div><input type="text" id="contact-input" value="' + state.contact.replace(/"/g, '&quot;') + '" placeholder="How should we reach you?"></div>';
+    html += '<button class="fx-btn" id="submit-btn" style="margin-top:1.3rem;"' + (canSubmit() ? '' : ' disabled') + '>Send this request</button>';
+
+    formRoot.innerHTML = html;
+
+    Array.prototype.forEach.call(formRoot.querySelectorAll('[data-cat]'), function (b) { b.addEventListener('click', function () { state.category = b.dataset.cat; renderForm(); }); });
+    document.getElementById('jobsite-input').addEventListener('input', function (e) { state.jobsite = e.target.value; renderForm(); });
+    document.getElementById('start-date-input').addEventListener('input', function (e) { state.startDate = e.target.value; syncSubmit(); });
+    document.getElementById('end-date-input').addEventListener('input', function (e) { state.endDate = e.target.value; syncSubmit(); });
+    document.getElementById('name-input').addEventListener('input', function (e) { state.name = e.target.value; syncSubmit(); });
+    document.getElementById('contact-input').addEventListener('input', function (e) { state.contact = e.target.value; syncSubmit(); });
+    document.getElementById('submit-btn').addEventListener('click', function () { if (canSubmit()) submitRequest(); });
+
+    var startInput = document.getElementById('start-date-input');
+    var endInput = document.getElementById('end-date-input');
+    if (startInput) startInput.min = todayStr();
+    if (endInput) endInput.min = state.startDate || todayStr();
+  }
+  function syncSubmit() { var b = document.getElementById('submit-btn'); if (b) b.disabled = !canSubmit(); }
+
+  function submitRequest() {
+    var m = matchBranch(state.jobsite);
+    var dest = m ? m.id : CENTRAL.id;
+    var req = { id: uid("r"), dest: dest, category: state.category, jobsite: state.jobsite, startDate: state.startDate, endDate: state.endDate, name: state.name, contact: state.contact, status: "new", requestedAt: todayStr() };
+    data.requests.push(req);
+    save();
+    state.submitted = true;
+    renderForm();
+    renderLoad();
+  }
+
+  function renderConfirm() {
+    var last = data.requests[data.requests.length - 1];
+    var destIsCentral = last.dest === CENTRAL.id;
+    var html = '<div class="confirm"><h3>Routed to ' + escapeHtml(destName(last.dest)) + '</h3><dl>';
+    html += '<dt>Equipment</dt><dd>' + escapeHtml(last.category) + '</dd>';
+    html += '<dt>Jobsite</dt><dd>' + escapeHtml(last.jobsite) + '</dd>';
+    html += '<dt>Rental dates</dt><dd>' + escapeHtml(last.startDate) + ' through ' + escapeHtml(last.endDate) + '</dd>';
+    html += '<dt>' + (destIsCentral ? 'Queue contact' : 'Branch') + '</dt><dd>' + (destIsCentral ? CENTRAL_PHONE : escapeHtml(destName(last.dest))) + '</dd>';
+    html += '<dt>Name</dt><dd>' + escapeHtml(last.name) + '</dd>';
+    html += '<dt>Contact</dt><dd>' + escapeHtml(last.contact) + '</dd>';
+    html += '</dl><p style="font-size:.88rem; color:var(--ink-2);">In a real build, this notifies that branch\'s (or the central queue\'s) staff the moment it\'s submitted, the same way a phone call reaches them today, except the equipment, dates and jobsite already arrive with it instead of starting from a blank "call me back."</p><button class="fx-btn-ghost" id="again-btn">Start another request</button></div>';
+    formRoot.innerHTML = html;
+    document.getElementById('again-btn').addEventListener('click', function () {
+      state = { category: null, jobsite: "", startDate: "", endDate: "", name: "", contact: "", submitted: false };
+      renderForm();
+    });
+  }
+
+  function renderLoad() {
+    var counts = {}; var allDests = BRANCHES.map(function (b) { return b.id; }).concat([CENTRAL.id]);
+    allDests.forEach(function (id) { counts[id] = 0; });
+    data.requests.forEach(function (r) { if (r.status === "new" && counts.hasOwnProperty(r.dest)) counts[r.dest]++; });
+    var html = "";
+    html += '<div class="load-card is-central"><div class="loc-name">' + escapeHtml(CENTRAL.name) + '</div><div class="loc-count">' + counts[CENTRAL.id] + '</div><div class="loc-label">open request' + (counts[CENTRAL.id] === 1 ? '' : 's') + '</div></div>';
+    BRANCHES.forEach(function (b) {
+      html += '<div class="load-card"><div class="loc-name">' + escapeHtml(b.name) + '</div><div class="loc-count">' + counts[b.id] + '</div><div class="loc-label">open request' + (counts[b.id] === 1 ? '' : 's') + '</div></div>';
+    });
+    loadRoot.innerHTML = html;
+  }
+
+  document.getElementById('reset-btn').addEventListener('click', function () {
+    data = defaultData(); save();
+    state = { category: null, jobsite: "", startDate: "", endDate: "", name: "", contact: "", submitted: false };
+    renderForm(); renderLoad();
+  });
+
+  renderForm();
+  renderLoad();
+})();
+</script>
+</body>
+</html>
