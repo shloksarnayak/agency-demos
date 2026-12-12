@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f7f2e8">
+<title>Van Wall Equipment: a trade-in value request next to Add to cart (prototype)</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .tiv-grid { display: grid; grid-template-columns: 1fr; gap: 1.2rem; }
+  @media (min-width: 760px) { .tiv-grid { grid-template-columns: 1fr 1fr; } }
+  .tiv-listing { border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 1.1rem 1.2rem; background: var(--surface); box-shadow: var(--shadow-sm); }
+  .tiv-listing .tag { font-family: var(--mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--surface-2); border-radius: 999px; padding: .25rem .6rem; display: inline-block; margin-bottom: .7rem; }
+  .tiv-listing .name { font-weight: 700; font-size: 1.02rem; }
+  .tiv-listing .spec { color: var(--muted); font-size: .84rem; margin-top: .25rem; }
+  .tiv-listing .price { font-family: var(--serif); font-size: 1.5rem; margin-top: .6rem; color: var(--brand); }
+  .tiv-listing .status-cta { display: flex; gap: .6rem; margin-top: 1rem; flex-wrap: wrap; align-items: center; }
+  .tiv-listing .cart-btn { font: inherit; font-size: .84rem; font-weight: 700; padding: .55rem .95rem; border-radius: var(--radius-sm); border: 2px solid var(--ink); background: var(--surface-2); color: var(--ink-2); cursor: default; }
+  .tiv-listing .cart-note { font-size: .78rem; color: var(--muted); }
+  .field { margin-top: 1.1rem; }
+  .field-label { font-family: var(--mono); font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: .5rem; }
+  .choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tiv-form input[type="text"], .tiv-form input[type="number"], .tiv-form select { font: inherit; font-size: .95rem; padding: .65rem .85rem; border: 1px solid var(--rule); border-radius: var(--radius-sm); background: var(--surface-2); color: var(--ink); width: 100%; max-width: 28rem; }
+  .tiv-form input:focus, .tiv-form select:focus { outline: none; border-color: var(--brand); }
+  .confirm { border-radius: var(--radius-md); background: var(--brand-soft); box-shadow: var(--shadow-inset); padding: 1.3rem 1.4rem; display: flex; flex-direction: column; gap: .7rem; }
+  .confirm h3 { margin: 0; font-size: 1.05rem; color: var(--brand); font-family: var(--serif); font-weight: 600; }
+  .confirm dl { display: flex; flex-direction: column; gap: .25rem; margin: 0; }
+  .confirm dt { font-family: var(--mono); font-size: .66rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .confirm dd { margin: 0 0 .45rem; font-size: .93rem; color: var(--ink); }
+  .tiv-load-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .7rem; margin: 1rem 0 1.3rem; }
+  .tiv-load-card { border: 1px solid var(--rule); border-radius: 16px; padding: .85rem .95rem; background: var(--surface); box-shadow: var(--shadow-sm); }
+  .tiv-load-card .loc-name { font-weight: 660; font-size: .86rem; }
+  .tiv-load-card .loc-count { font-family: var(--serif); font-size: 1.8rem; margin-top: .25rem; }
+  .tiv-load-card .loc-label { color: var(--muted); font-size: .7rem; }
+  .tiv-table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: .4rem; }
+  .tiv-table th, .tiv-table td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--rule-soft); }
+  .tiv-table th { font-family: var(--mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .tiv-empty { color: var(--muted); font-style: italic; font-size: .88rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: .92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">FP</span><span class="fx-brand-name">FixPoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / <a href="../../index.html">Trade-in value request</a> / Van Wall Equipment</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Working example, built for Van Wall Equipment</span>
+  <h1 class="fx-h1">A trade-in value request, next to "Add to cart"</h1>
+  <p class="fx-lede">Van Wall Equipment's own live used-equipment shop lists 996 active listings across 33 locations in six Midwest states, and the primary call to action on an individual item, such as the 2021 John Deere XUV 835R, Stock #885586, $18,900, listed at the Albia, IA location, is "Add to cart," the same checkout flow a $20 part would use. There is no "Request a Trade-In Value," "Check Availability," or item-specific inquiry path anywhere on the site, and a site-restricted search for a trade-in page returns nothing. This prototype adds a short second path beside the listing: a buyer who already owns a piece of equipment states what it is and which of Van Wall's 33 locations is nearest them, and it's routed straight into that location's own trade-in queue.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>What's real.</strong> Van Wall Equipment, Inc., Perry, IA, 33 locations across Iowa, Nebraska, Illinois, Kansas, Minnesota and North Dakota, and the listing details below (2021 John Deere XUV 835R, Stock #885586, $18,900, Albia, IA) are checked directly against vanwall.com's own live used-equipment listing today. The "Add to cart" button, the generic "Get More Information" contact form, and the absence of any trade-in or quote-request page anywhere on the site are all confirmed directly on the live site, not inferred. The listing card below is recreated for illustration in this prototype's own layout; it is not a copy of vanwall.com's page design, and no Van Wall or John Deere logo or brand imagery is used anywhere on this page.</p></div>
+  <div class="fx-notice"><p><strong>What's illustrative.</strong> "Sample Customer A" and "Sample Customer B," every sample trade-in request already sitting in the location queues below, and the open-request counts are fictional, invented for this prototype only. This page is not connected to Van Wall's real phone lines, email, or any live system.</p></div>
+
+  <section>
+    <h2 class="fx-h2">1. The listing, plus the missing path</h2>
+    <p style="color:var(--muted); font-size:.9rem; max-width:70ch;">The existing "Add to cart" stays exactly as it is today. The trade-in request is an additional path for the buyer who has equipment to trade, not a replacement for the first.</p>
+    <div class="tiv-grid">
+      <div class="tiv-listing">
+        <span class="tag">Real listing, recreated for illustration</span>
+        <div class="name">2021 John Deere XUV 835R</div>
+        <div class="spec">Stock #885586 &middot; Albia, IA</div>
+        <div class="price">$18,900</div>
+        <div class="status-cta">
+          <span class="cart-btn">Add to cart</span>
+          <span class="cart-note">The only CTA on the live listing today, besides a generic contact form.</span>
+        </div>
+      </div>
+      <div class="fx-card" id="form-root" style="margin:0;"></div>
+    </div>
+  </section>
+
+  <section style="margin-top:2.4rem;">
+    <h2 class="fx-h2">2. Trade-in desk queue, across all 33 locations</h2>
+    <p style="color:var(--muted); font-size:.9rem; max-width:70ch;">Every request lands here the moment it's submitted, grouped by the location the customer picked as nearest them, so that location's team sees its own open trade-in leads without a shared inbox or a phone call being the only way in.</p>
+    <div class="tiv-load-grid" id="load-root"></div>
+    <table class="tiv-table" id="log-table"><thead><tr><th>Equipment</th><th>Condition</th><th>Location</th><th>Contact</th><th>Logged</th></tr></thead><tbody id="log-body"></tbody></table>
+    <p class="tiv-empty" id="log-empty" style="display:none;">No trade-in requests logged yet.</p>
+    <button class="fx-btn-ghost" id="reset-btn" style="margin-top:1rem;">Reset to sample data</button>
+  </section>
+
+  <section style="margin-top:2.4rem;">
+    <h2 class="fx-h2">Grounded in what's actually published</h2>
+    <div class="limits">
+      <div class="lim"><b>The gap, checked directly.</b> The item page for Stock #885586 (2021 John Deere XUV 835R, $18,900, Albia, IA) carries "Add to cart" as its primary call to action, plus a generic "Get More Information" form (name, email, phone, store location, message). No "Request Quote," "Check Availability," or trade-in-specific inquiry option exists on that page, and a site-restricted search (site:vanwall.com trade-in) returns zero results; no trade-in or sell-your-equipment page or link was found anywhere in the site's navigation either.</div>
+      <div class="lim"><b>33 real locations, one real routing gap.</b> Adair, Albia, Ankeny, Audubon, Avoca, Carroll, Colfax, Denison, Greene, Grinnell, Grundy Center, Hampton, Hubbard, Indianola, Iowa Falls, Knoxville, Madrid, Manning, Marshalltown, Mason City, Nevada, Oskaloosa, Perry, Sac City, Story City, Toledo, Urbandale and Woodbine in Iowa, plus Omaha NE, Rock Island IL, Lenexa KS, St. Paul MN and Fargo ND, are the exact 33 locations named on Van Wall's own site today. The nearest-location picker below only recognizes those 33; it's the customer's own choice, since no API or map exists on the live site to infer it automatically.</div>
+      <div class="lim"><b>Scale makes this worth automating.</b> With 996 active used listings spread across those 33 locations, even a modest share of buyers who want their current equipment valued before committing represents a recurring volume of stalled inquiries company-wide, not a single-store issue, and today every one of them has to call rather than start online.</div>
+      <div class="lim"><b>Not a valuation engine.</b> This captures what the customer owns and routes it to the right location's queue. The actual trade-in value is still set by a person who inspects the equipment, exactly as it would be today; this just gives that conversation a self-service starting point where none currently exists.</div>
+      <div class="lim"><b>What a real build adds.</b> A production version would connect to whichever system Van Wall's locations actually use to log inbound leads today (or sit directly on the item page next to the real "Add to cart" button), add a real notification to the chosen location's staff the moment a request lands, and confirm with Van Wall which inbox or CRM each of the 33 locations actually wants new trade-in leads routed to.</div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer">
+  <p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by Van Wall Equipment, Inc. or any related entity.</strong></p>
+  <p>Prepared by Shlok Sarnayak. Listing details and the 33-location list verified against vanwall.com today. Sample customer names, requests and queue counts are fictional, not connected to any live system.</p>
+</footer>
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "vanwall_tiv_v1";
+
+  var LOCATIONS = [
+    "Adair, IA", "Albia, IA", "Ankeny, IA", "Audubon, IA", "Avoca, IA", "Carroll, IA", "Colfax, IA",
+    "Denison, IA", "Greene, IA", "Grinnell, IA", "Grundy Center, IA", "Hampton, IA", "Hubbard, IA",
+    "Indianola, IA", "Iowa Falls, IA", "Knoxville, IA", "Madrid, IA", "Manning, IA", "Marshalltown, IA",
+    "Mason City, IA", "Nevada, IA", "Oskaloosa, IA", "Perry, IA", "Sac City, IA", "Story City, IA",
+    "Toledo, IA", "Urbandale, IA", "Woodbine, IA",
+    "Omaha, NE", "Rock Island, IL", "Lenexa, KS", "St. Paul, MN", "Fargo, ND"
+  ];
+  var EQUIP_TYPES = ["Tractor", "Combine", "Utility vehicle / UTV", "Skid steer / compact track loader", "Hay & forage equipment", "Planting / tillage equipment", "Other"];
+  var CONDITIONS = ["Excellent", "Good", "Fair", "Needs work"];
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function nowStamp() { return new Date().toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function uid() { return "TI-" + Math.random().toString(36).slice(2, 7).toUpperCase(); }
+
+  function defaultData() {
+    return {
+      requests: [
+        { id: "TI-5102", equip: "Tractor", model: "2017 row-crop tractor, ~2,400 hrs", condition: "Good", loc: "Albia, IA", name: "Sample Customer A", contact: "555-0101", loggedAt: "2 days ago" },
+        { id: "TI-5103", equip: "Skid steer / compact track loader", model: "2019 compact track loader, ~900 hrs", condition: "Excellent", loc: "Perry, IA", name: "Sample Customer B", contact: "sample-b@example.com", loggedAt: "1 day ago" },
+        { id: "TI-5104", equip: "Combine", model: "2015 combine, ~1,800 engine hrs", condition: "Fair", loc: "Fargo, ND", name: "Sample Customer C", contact: "555-0177", loggedAt: "6 hours ago" }
+      ]
+    };
+  }
+  var data = load();
+  function load() { try { var raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {} return defaultData(); }
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  var form = { equip: null, model: "", hours: "", condition: null, loc: "", name: "", contact: "", submitted: false, lastId: null };
+
+  function canSubmit() { return !!(form.equip && form.model.trim() && form.condition && form.loc && form.name.trim() && form.contact.trim()); }
+
+  function locOptionsHtml() {
+    return LOCATIONS.map(function (l) { return '<option value="' + escapeHtml(l) + '"' + (form.loc === l ? " selected" : "") + ">" + escapeHtml(l) + "</option>"; }).join("");
+  }
+
+  function renderForm() {
+    if (form.submitted) { renderConfirm(); return; }
+    var html = '<div style="font-family:var(--mono); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:.9rem;">Request a trade-in value</div>';
+    html += '<div class="field"><div class="field-label">Equipment type you&#39;re trading in</div><div class="choices">';
+    EQUIP_TYPES.forEach(function (t) { html += '<button class="fx-opt' + (form.equip === t ? " sel" : "") + '" data-equip="' + escapeHtml(t) + '">' + escapeHtml(t) + "</button>"; });
+    html += '</div></div>';
+    html += '<div class="field"><div class="field-label">Make &amp; model</div><input type="text" id="model-input" value="' + escapeHtml(form.model) + '"></div>';
+    html += '<div class="field"><div class="field-label">Approximate hours</div><input type="number" min="0" id="hours-input" value="' + escapeHtml(form.hours) + '" style="max-width:10rem;"></div>';
+    html += '<div class="field"><div class="field-label">Condition</div><div class="choices">';
+    CONDITIONS.forEach(function (c) { html += '<button class="fx-opt' + (form.condition === c ? " sel" : "") + '" data-cond="' + escapeHtml(c) + '">' + escapeHtml(c) + "</button>"; });
+    html += '</div></div>';
+    html += '<div class="field"><div class="field-label">Nearest of Van Wall&#39;s 33 locations</div><select id="loc-input"><option value="">Choose a location&hellip;</option>' + locOptionsHtml() + '</select></div>';
+    html += '<div class="field"><div class="field-label">Your name</div><input type="text" id="name-input" value="' + escapeHtml(form.name) + '"></div>';
+    html += '<div class="field"><div class="field-label">Phone or email</div><input type="text" id="contact-input" value="' + escapeHtml(form.contact) + '"></div>';
+    html += '<button class="fx-btn" id="submit-btn" style="margin-top:1.3rem;"' + (canSubmit() ? "" : " disabled") + ">Request a trade-in value</button>";
+    var root = document.getElementById("form-root");
+    root.className = "fx-card tiv-form";
+    root.innerHTML = html;
+
+    Array.prototype.forEach.call(root.querySelectorAll("[data-equip]"), function (b) { b.addEventListener("click", function () { form.equip = b.getAttribute("data-equip"); renderForm(); }); });
+    Array.prototype.forEach.call(root.querySelectorAll("[data-cond]"), function (b) { b.addEventListener("click", function () { form.condition = b.getAttribute("data-cond"); renderForm(); }); });
+    document.getElementById("model-input").addEventListener("input", function (e) { form.model = e.target.value; sync(); });
+    document.getElementById("hours-input").addEventListener("input", function (e) { form.hours = e.target.value; });
+    document.getElementById("loc-input").addEventListener("change", function (e) { form.loc = e.target.value; sync(); });
+    document.getElementById("name-input").addEventListener("input", function (e) { form.name = e.target.value; sync(); });
+    document.getElementById("contact-input").addEventListener("input", function (e) { form.contact = e.target.value; sync(); });
+    document.getElementById("submit-btn").addEventListener("click", function () { if (canSubmit()) submit(); });
+  }
+
+  function sync() { var b = document.getElementById("submit-btn"); if (b) b.disabled = !canSubmit(); }
+
+  function submit() {
+    var id = uid();
+    var modelLine = form.model.trim() + (form.hours ? (", ~" + form.hours + " hrs") : "");
+    data.requests.push({ id: id, equip: form.equip, model: modelLine, condition: form.condition, loc: form.loc, name: form.name, contact: form.contact, loggedAt: nowStamp() });
+    save();
+    form.submitted = true; form.lastId = id;
+    renderForm(); renderLoad(); renderLog();
+  }
+
+  function renderConfirm() {
+    var html = '<div class="confirm"><h3>Routed to ' + escapeHtml(form.loc) + '</h3>';
+    html += '<dl><dt>Reference</dt><dd>' + escapeHtml(form.lastId) + '</dd><dt>Equipment</dt><dd>' + escapeHtml(form.model.trim()) + '</dd></dl>';
+    html += '<button class="fx-btn-ghost" id="again-btn">Start another request</button></div>';
+    var root = document.getElementById("form-root");
+    root.className = "fx-card";
+    root.innerHTML = html;
+    document.getElementById("again-btn").addEventListener("click", function () {
+      form = { equip: null, model: "", hours: "", condition: null, loc: "", name: "", contact: "", submitted: false, lastId: null };
+      renderForm();
+    });
+  }
+
+  function renderLoad() {
+    var active = {};
+    data.requests.forEach(function (r) { active[r.loc] = (active[r.loc] || 0) + 1; });
+    var withCounts = Object.keys(active).sort();
+    var html = "";
+    if (!withCounts.length) {
+      html = '<p class="tiv-empty">No open trade-in requests at any location yet.</p>';
+    } else {
+      withCounts.forEach(function (l) {
+        html += '<div class="tiv-load-card"><div class="loc-name">' + escapeHtml(l) + '</div><div class="loc-count">' + active[l] + '</div><div class="loc-label">open trade-in ' + (active[l] === 1 ? "request" : "requests") + '</div></div>';
+      });
+    }
+    document.getElementById("load-root").innerHTML = html;
+  }
+
+  function renderLog() {
+    var body = document.getElementById("log-body");
+    var empty = document.getElementById("log-empty");
+    var rows = data.requests.slice().reverse();
+    if (!rows.length) { body.innerHTML = ""; empty.style.display = "block"; return; }
+    empty.style.display = "none";
+    body.innerHTML = rows.map(function (r) {
+      return "<tr><td>" + escapeHtml(r.equip) + "<br><span style=\"color:var(--muted); font-size:.78rem;\">" + escapeHtml(r.model) + "</span></td><td>" + escapeHtml(r.condition) + "</td><td>" + escapeHtml(r.loc) + "</td><td>" + escapeHtml(r.name) + "<br><span style=\"color:var(--muted); font-size:.78rem;\">" + escapeHtml(r.contact) + "</span></td><td>" + escapeHtml(r.loggedAt) + "</td></tr>";
+    }).join("");
+  }
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    data = defaultData(); save(); renderLoad(); renderLog();
+  });
+
+  renderForm(); renderLoad(); renderLog();
+})();
+</script>
+</body>
+</html>
