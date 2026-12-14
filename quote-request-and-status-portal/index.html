@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quote request &amp; status portal template</title>
+<link rel="stylesheet" href="../assets/theme.css">
+<style>
+  .qrs-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .qrs-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .qrs-tab.active { background: var(--ink); color: var(--surface); }
+  .qrs-view { display: none; }
+  .qrs-view.active { display: block; }
+  .qrs-cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.2rem; align-items: start; }
+  @media (max-width: 980px) { .qrs-cols { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .threshold-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .threshold-row input { width: 4.5rem; }
+  .cat-filters, .office-filters { display: flex; gap: 0.4rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .cat-filter, .office-filter { font: inherit; font-size: 0.74rem; font-weight: 700; padding: 0.35rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+  .cat-filter.active, .office-filter.active { background: var(--ink); color: #fff; }
+  .office-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+  @media (max-width: 700px) { .office-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .office-tile { border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 0.6rem 0.7rem; background: var(--surface); box-shadow: 2px 2px 0 var(--ink); }
+  .office-tile .ot-name { font-weight: 750; font-size: 0.82rem; }
+  .office-tile .ot-count { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+  .req-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--shadow-sm); margin-bottom: 0.85rem; }
+  .req-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .req-title { font-weight: 660; }
+  .req-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.done { color: var(--good); background: var(--good-bg); }
+  .badge.cat-badge { color: var(--ink-2); background: #fff; border: 1.5px solid var(--rule); }
+  .req-summary { font-size: 0.88rem; color: var(--ink-2); margin-top: 0.5rem; }
+  .req-flag { font-size: 0.84rem; color: var(--hot); margin-top: 0.35rem; font-weight: 650; }
+  .req-inbox { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
+  .req-actions { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+  .log { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--rule-soft); }
+  .log-entry { font-size: 0.8rem; color: var(--ink-2); padding: 0.18rem 0; }
+  .log-entry .tag { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-right: 0.4rem; }
+  .log-entry.ping { color: var(--brand); }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 460px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .stage { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.8rem; padding: 0.5rem 0; }
+  .stage-dot { width: 1rem; height: 1rem; border-radius: 999px; margin-top: 0.2rem; }
+  .stage-dot.done { background: var(--good); }
+  .stage-dot.active { background: var(--warn); box-shadow: 0 0 0 4px var(--warn-bg); }
+  .stage-dot.pending { background: var(--rule); }
+  .stage-label { font-weight: 610; font-size: 0.96rem; }
+  .stage-label.pending-text { color: var(--muted); font-weight: 500; }
+  .stage-time { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+  .team-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../index.html">Templates</a> / Quote request &amp; status portal</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Template, not built for a specific business</span>
+  <h1 class="fx-h1">A free quote request, with a reference number instead of a black hole</h1>
+  <p class="fx-lede">Many field-service businesses have exactly one way to start: a generic "request a quote" or "free evaluation" form. It goes into an inbox, and from that point on the only way a prospective customer can find out what's happening is to call and ask. This page shows one small, working tool that closes that gap: every request gets a reference number the moment it comes in, the customer can check its status themselves across the stages from first request to job completed, and the team sees one shared queue across every office and service category, with anything sitting too long flagged automatically.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional.</strong> When this gets built for a real business, the office list, service categories, and stages match how that business actually works, and the team view reads from whatever already tracks incoming requests.</p></div>
+
+  <div class="qrs-tabs">
+    <button class="qrs-tab active" data-view="office" type="button">Team view</button>
+    <button class="qrs-tab" data-view="customer" type="button">Customer status check</button>
+  </div>
+
+  <section class="qrs-view active" id="view-office">
+    <div class="threshold-row">
+      <label for="threshold-input" style="font-size:0.82rem;font-weight:700;">Flag a request as needing attention after</label>
+      <input type="number" id="threshold-input" min="1" value="3">
+      <span style="font-size:0.82rem;color:var(--ink-2);">days with no stage change</span>
+    </div>
+    <h2 class="fx-h2" style="margin-top:0;font-size:1.1rem;">Open requests by office</h2>
+    <div class="office-grid" id="office-grid"></div>
+    <div class="qrs-cols">
+      <div>
+        <h2 class="fx-h2" style="margin-top:0;">Log a new request</h2>
+        <form id="add-form" class="form-grid">
+          <div class="field span2"><label for="f-customer">Customer name</label><input type="text" id="f-customer" placeholder="e.g. Sample Customer A"></div>
+          <div class="field"><label for="f-category">Service category</label><select id="f-category"></select></div>
+          <div class="field"><label for="f-office">Office</label><select id="f-office"></select></div>
+          <div class="field span2"><label for="f-item">Request details</label><input type="text" id="f-item" placeholder="e.g. what the customer needs, and where"></div>
+          <div class="field span2"><button type="submit" class="fx-btn-ghost">Add to queue</button></div>
+        </form>
+        <p class="team-note">A real deployment shows this same queue to every office that needs it, on one shared screen, instead of a single inbox or a phone log.</p>
+      </div>
+      <div>
+        <h2 class="fx-h2" style="margin-top:0;">Shared request queue, flagged first</h2>
+        <div class="cat-filters" id="cat-filters"></div>
+        <div class="office-filters" id="office-filters"></div>
+        <div id="queue-root"></div>
+        <div style="margin-top:1.1rem;"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="qrs-view" id="view-customer">
+    <h2 class="fx-h2" style="margin-top:0;">Check the status of a request</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Reference number</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. QR-1001">
+      <label for="lookup-name" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-top:0.6rem;display:block;">Last name on the request</label>
+      <input type="text" id="lookup-name" placeholder="e.g. Sample">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check status</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try QR-1001 through QR-1006 from the team view's sample queue, with the matching sample last name.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The reference number is generated the moment a request comes in.</b> A real build hands it to the customer immediately, by phone, text, or email, whichever the business already uses, right alongside the existing quote form.</div>
+      <div class="lim"><b>The five stages here (requested, site visit scheduled, estimate sent, approved &amp; job scheduled, completed) are typical for a quote-to-job field-service flow, not fixed.</b> A real build matches how that business actually moves a request from first contact to finished job.</div>
+      <div class="lim"><b>The status update here is a log entry, not a real send.</b> A real build wires this to the business's existing phone, text, or email system so the update actually goes out.</div>
+      <div class="lim"><b>See it built for a real business: <a href="examples/tall-timbers-tree-shrub/">Tall Timbers Tree &amp; Shrub Service</a>.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by any business referenced.</strong></p><p>Prepared by Shlok Sarnayak. Fictional request and customer data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "qrs_template_generic_v1";
+
+  var OFFICES = ["Sample Office A", "Sample Office B"];
+  var CATEGORIES = ["Pruning / trimming", "Removal", "Plant health / pest treatment", "Storm & emergency", "Stump grinding"];
+
+  var STAGES = [
+    { key: "requested", label: "Requested" },
+    { key: "visit_scheduled", label: "Site visit scheduled" },
+    { key: "estimate_sent", label: "Estimate sent" },
+    { key: "approved", label: "Approved, job scheduled" },
+    { key: "completed", label: "Job completed" }
+  ];
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function daysAgo(ts) { return (Date.now() - ts) / 86400000; }
+  function fmtDuration(days) {
+    if (days < 1) return "under a day";
+    return Math.round(days) + (Math.round(days) === 1 ? " day" : " days");
+  }
+  function pingText(stageLabel) { return "Status update sent to customer: your request is now " + stageLabel + "."; }
+  function lastNameOf(fullName) { var parts = fullName.trim().split(/\s+/); return parts[parts.length - 1]; }
+
+  function defaultData() {
+    return {
+      seq: 1006,
+      requests: [
+        {
+          ref: "QR-1001", category: CATEGORIES[0], customer: "Sample Customer A", office: OFFICES[0], item: "Sample pruning request",
+          stageIdx: 0, enteredStageAt: daysFromNow(-4),
+          history: [{ stage: "requested", at: daysFromNow(-4) }],
+          notes: [{ at: daysFromNow(-4), text: pingText("Requested"), ping: true }]
+        },
+        {
+          ref: "QR-1002", category: CATEGORIES[1], customer: "Sample Customer B", office: OFFICES[1], item: "Sample removal request",
+          stageIdx: 1, enteredStageAt: daysFromNow(-1),
+          history: [{ stage: "requested", at: daysFromNow(-2) }, { stage: "visit_scheduled", at: daysFromNow(-1) }],
+          notes: [{ at: daysFromNow(-2), text: pingText("Requested"), ping: true }, { at: daysFromNow(-1), text: pingText("Site visit scheduled"), ping: true }]
+        },
+        {
+          ref: "QR-1003", category: CATEGORIES[2], customer: "Sample Customer C", office: OFFICES[0], item: "Sample plant health care request",
+          stageIdx: 2, enteredStageAt: daysFromNow(-6),
+          history: [{ stage: "requested", at: daysFromNow(-9) }, { stage: "visit_scheduled", at: daysFromNow(-7) }, { stage: "estimate_sent", at: daysFromNow(-6) }],
+          notes: [{ at: daysFromNow(-7), text: pingText("Site visit scheduled"), ping: true }, { at: daysFromNow(-6), text: pingText("Estimate sent"), ping: true }]
+        },
+        {
+          ref: "QR-1004", category: CATEGORIES[3], customer: "Sample Customer D", office: OFFICES[1], item: "Sample storm damage request",
+          stageIdx: 4, enteredStageAt: daysFromNow(-1),
+          history: [{ stage: "requested", at: daysFromNow(-9) }, { stage: "visit_scheduled", at: daysFromNow(-7) }, { stage: "estimate_sent", at: daysFromNow(-5) }, { stage: "approved", at: daysFromNow(-3) }, { stage: "completed", at: daysFromNow(-1) }],
+          notes: [{ at: daysFromNow(-1), text: pingText("Job completed"), ping: true }]
+        },
+        {
+          ref: "QR-1005", category: CATEGORIES[4], customer: "Sample Customer E", office: OFFICES[0], item: "Sample stump grinding request",
+          stageIdx: 0, enteredStageAt: daysFromNow(-5),
+          history: [{ stage: "requested", at: daysFromNow(-5) }],
+          notes: [{ at: daysFromNow(-5), text: pingText("Requested"), ping: true }]
+        },
+        {
+          ref: "QR-1006", category: CATEGORIES[0], customer: "Sample Customer F", office: OFFICES[1], item: "Sample pruning request, second branch",
+          stageIdx: 3, enteredStageAt: daysFromNow(-2),
+          history: [{ stage: "requested", at: daysFromNow(-8) }, { stage: "visit_scheduled", at: daysFromNow(-6) }, { stage: "estimate_sent", at: daysFromNow(-4) }, { stage: "approved", at: daysFromNow(-2) }],
+          notes: [{ at: daysFromNow(-2), text: pingText("Approved, job scheduled"), ping: true }]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  var catFilter = "all";
+  var officeFilter = "all";
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function getThreshold() {
+    var v = parseInt(document.getElementById("threshold-input").value, 10);
+    return isNaN(v) || v < 1 ? 3 : v;
+  }
+
+  function statusInfo(r, threshold) {
+    if (r.stageIdx >= STAGES.length - 1) return { cls: "done", label: "Complete", flag: null };
+    var stuckDays = daysAgo(r.enteredStageAt);
+    if (stuckDays > threshold) {
+      var reason = "Stalled in \"" + STAGES[r.stageIdx].label + "\", " + fmtDuration(stuckDays) + " with no stage change.";
+      return { cls: "attention", label: "Needs attention", flag: reason };
+    }
+    return { cls: "ontrack", label: "On track", flag: null };
+  }
+
+  function populateCategorySelect() {
+    var sel = document.getElementById("f-category");
+    sel.innerHTML = CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + "</option>"; }).join("");
+  }
+
+  function populateOfficeSelect() {
+    var sel = document.getElementById("f-office");
+    sel.innerHTML = OFFICES.map(function (o) { return '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + "</option>"; }).join("");
+  }
+
+  function renderOfficeGrid() {
+    var root = document.getElementById("office-grid");
+    root.innerHTML = OFFICES.map(function (o) {
+      var open = data.requests.filter(function (r) { return r.office === o && r.stageIdx < STAGES.length - 1; }).length;
+      return '<div class="office-tile"><div class="ot-name">' + escapeHtml(o) + '</div><div class="ot-count">' + open + (open === 1 ? " open request" : " open requests") + "</div></div>";
+    }).join("");
+  }
+
+  function renderCatFilters() {
+    var root = document.getElementById("cat-filters");
+    var opts = [{ key: "all", label: "All categories" }].concat(CATEGORIES.map(function (c) { return { key: c, label: c }; }));
+    root.innerHTML = opts.map(function (o) {
+      return '<button type="button" class="cat-filter' + (catFilter === o.key ? " active" : "") + '" data-cat="' + escapeHtml(o.key) + '">' + escapeHtml(o.label) + "</button>";
+    }).join("");
+    root.querySelectorAll(".cat-filter").forEach(function (btn) {
+      btn.addEventListener("click", function () { catFilter = btn.dataset.cat; renderCatFilters(); renderQueue(); });
+    });
+  }
+
+  function renderOfficeFilters() {
+    var root = document.getElementById("office-filters");
+    var opts = [{ key: "all", label: "All offices" }].concat(OFFICES.map(function (o) { return { key: o, label: o }; }));
+    root.innerHTML = opts.map(function (o) {
+      return '<button type="button" class="office-filter' + (officeFilter === o.key ? " active" : "") + '" data-office="' + escapeHtml(o.key) + '">' + escapeHtml(o.label) + "</button>";
+    }).join("");
+    root.querySelectorAll(".office-filter").forEach(function (btn) {
+      btn.addEventListener("click", function () { officeFilter = btn.dataset.office; renderOfficeFilters(); renderQueue(); });
+    });
+  }
+
+  function renderQueue() {
+    var root = document.getElementById("queue-root");
+    var threshold = getThreshold();
+    var all = data.requests.slice();
+    if (catFilter !== "all") all = all.filter(function (r) { return r.category === catFilter; });
+    if (officeFilter !== "all") all = all.filter(function (r) { return r.office === officeFilter; });
+    var open = all.filter(function (r) { return r.stageIdx < STAGES.length - 1; });
+    open.sort(function (a, b) {
+      var fa = statusInfo(a, threshold).flag ? 0 : 1;
+      var fb = statusInfo(b, threshold).flag ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return daysAgo(b.enteredStageAt) - daysAgo(a.enteredStageAt);
+    });
+    var done = all.filter(function (r) { return r.stageIdx >= STAGES.length - 1; })
+      .slice().sort(function (a, b) { return b.enteredStageAt - a.enteredStageAt; });
+    var html = "";
+    if (!open.length) html += '<p class="empty">Nothing open in this view.</p>';
+    open.forEach(function (r) { html += renderCard(r, threshold); });
+    if (done.length) {
+      html += '<h3 class="fx-h2" style="font-size:1rem;margin-top:1.4rem;">Recently completed</h3>';
+      done.slice(0, 5).forEach(function (r) { html += renderCard(r, threshold); });
+    }
+    root.innerHTML = html;
+    renderOfficeGrid();
+  }
+
+  function renderCard(r, threshold) {
+    var st = statusInfo(r, threshold);
+    var idx = data.requests.indexOf(r);
+    var stageLabel = STAGES[r.stageIdx].label;
+    var html = '<div class="req-card"><div class="req-head"><div><div class="req-title">' + escapeHtml(r.customer) + " &middot; " + r.ref + '</div><div class="req-meta">' + escapeHtml(r.item) + "</div></div><span>";
+    html += '<span class="badge cat-badge">' + escapeHtml(r.category) + '</span> <span class="badge ' + st.cls + '">' + st.label + "</span></span></div>";
+    html += '<div class="req-summary">Stage: ' + stageLabel + " (" + fmtDuration(daysAgo(r.enteredStageAt)) + " in this stage)</div>";
+    html += '<div class="req-inbox">Office: ' + escapeHtml(r.office) + "</div>";
+    if (st.flag) html += '<div class="req-flag">&#9888; ' + escapeHtml(st.flag) + "</div>";
+    if (r.notes.length) {
+      html += '<div class="log">';
+      r.notes.slice().reverse().forEach(function (n) { html += '<div class="log-entry' + (n.ping ? " ping" : "") + '"><span class="tag">' + fmtDate(n.at) + "</span>" + escapeHtml(n.text) + "</div>"; });
+      html += "</div>";
+    }
+    if (r.stageIdx < STAGES.length - 1) {
+      var nextLabel = STAGES[r.stageIdx + 1].label;
+      html += '<div class="req-actions"><button class="fx-btn-ghost" onclick="__qrs.advance(' + idx + ')">Advance to ' + escapeHtml(nextLabel) + '</button></div>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  window.__qrs = {
+    advance: function (idx) {
+      var r = data.requests[idx];
+      r.stageIdx += 1;
+      r.enteredStageAt = Date.now();
+      var label = STAGES[r.stageIdx].label;
+      r.history.push({ stage: STAGES[r.stageIdx].key, at: Date.now() });
+      r.notes.push({ at: Date.now(), text: pingText(label), ping: true });
+      save(); renderQueue();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var customer = document.getElementById("f-customer").value.trim();
+    var category = document.getElementById("f-category").value;
+    var office = document.getElementById("f-office").value;
+    var item = document.getElementById("f-item").value.trim();
+    if (!customer || !item) { alert("Fill in the customer name and request details."); return; }
+    data.seq += 1;
+    var ref = "QR-" + data.seq;
+    var now = Date.now();
+    data.requests.push({ ref: ref, category: category, customer: customer, office: office, item: item, stageIdx: 0, enteredStageAt: now, history: [{ stage: "requested", at: now }], notes: [{ at: now, text: pingText("Requested"), ping: true }] });
+    save(); renderQueue();
+    document.getElementById("add-form").reset();
+    populateCategorySelect();
+    populateOfficeSelect();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderQueue();
+  });
+
+  document.getElementById("threshold-input").addEventListener("input", renderQueue);
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var name = document.getElementById("lookup-name").value.trim().toLowerCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref || !name) { root.innerHTML = '<div class="lookup-result"><p class="not-found">Enter both the reference number and the last name on the request.</p></div>'; return; }
+    var r = data.requests.filter(function (x) { return x.ref.toUpperCase() === ref && lastNameOf(x.customer).toLowerCase() === name; })[0];
+    if (!r) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No matching record found. Please contact us directly.</p></div>'; return; }
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(r.category) + ": " + escapeHtml(r.item) + '</h3>';
+    STAGES.forEach(function (s, i) {
+      var cls = i < r.stageIdx ? "done" : (i === r.stageIdx ? "active" : "pending");
+      var histEntry = r.history.filter(function (h) { return h.stage === s.key; })[0];
+      html += '<div class="stage"><div class="stage-dot ' + cls + '"></div><div><div class="stage-label' + (cls === "pending" ? " pending-text" : "") + '">' + s.label + '</div><div class="stage-time">' + (histEntry ? fmtDate(histEntry.at) : (cls === "active" ? "In progress" : "Not started")) + "</div></div></div>";
+    });
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".qrs-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".qrs-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".qrs-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  populateCategorySelect();
+  populateOfficeSelect();
+  renderCatFilters();
+  renderOfficeFilters();
+  renderQueue();
+})();
+</script>
+</body>
+</html>
