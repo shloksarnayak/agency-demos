@@ -1,0 +1,403 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sohns Appliance Center: appliance repair request &amp; status portal example</title>
+<link rel="stylesheet" href="../../../assets/theme.css">
+<style>
+  .arp-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+  .arp-tab { font: inherit; font-size: 0.85rem; font-weight: 700; padding: 0.6rem 1.1rem; border: 2px solid var(--ink); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; }
+  .arp-tab.active { background: var(--ink); color: var(--surface); }
+  .arp-view { display: none; }
+  .arp-view.active { display: block; }
+  .arp-cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.2rem; align-items: start; }
+  @media (max-width: 980px) { .arp-cols { grid-template-columns: 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 0.35rem; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-2); }
+  .field input, .field select, .field textarea {
+    font: inherit; font-size: 0.9rem; padding: 0.55rem 0.7rem; border: 2px solid var(--ink);
+    border-radius: var(--radius-sm); background: #fff; color: var(--ink);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+  .form-grid .span2 { grid-column: 1 / -1; }
+  .threshold-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .threshold-row input { width: 4.5rem; }
+  .cat-filters, .loc-filters { display: flex; gap: 0.4rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
+  .cat-filter, .loc-filter { font: inherit; font-size: 0.74rem; font-weight: 700; padding: 0.35rem 0.7rem; border: 2px solid var(--ink); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; }
+  .cat-filter.active, .loc-filter.active { background: var(--ink); color: #fff; }
+  .loc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 1rem; }
+  @media (max-width: 700px) { .loc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .loc-tile { border: 2px solid var(--ink); border-radius: var(--radius-sm); padding: 0.6rem 0.7rem; background: var(--surface); box-shadow: 2px 2px 0 var(--ink); }
+  .loc-tile .lt-name { font-weight: 750; font-size: 0.82rem; }
+  .loc-tile .lt-count { font-family: var(--mono); font-size: 0.72rem; color: var(--muted); margin-top: 0.15rem; }
+  .req-card { background: var(--surface); border: 1px solid var(--rule); border-radius: 16px; padding: 1rem 1.15rem; box-shadow: var(--shadow-sm); margin-bottom: 0.85rem; }
+  .req-head { display: flex; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; align-items: baseline; }
+  .req-title { font-weight: 660; }
+  .req-meta { font-size: 0.76rem; color: var(--muted); margin-top: 0.15rem; }
+  .badge { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; letter-spacing: 0.06em; padding: 0.26rem 0.55rem; border-radius: 999px; white-space: nowrap; font-weight: 750; }
+  .badge.attention { color: var(--hot); background: var(--hot-bg); }
+  .badge.ontrack { color: var(--brand); background: var(--brand-soft); }
+  .badge.done { color: var(--good); background: var(--good-bg); }
+  .badge.cat-badge { color: var(--ink-2); background: #fff; border: 1.5px solid var(--rule); }
+  .req-summary { font-size: 0.88rem; color: var(--ink-2); margin-top: 0.5rem; }
+  .req-flag { font-size: 0.84rem; color: var(--hot); margin-top: 0.35rem; font-weight: 650; }
+  .req-loc { font-size: 0.78rem; color: var(--muted); margin-top: 0.35rem; }
+  .req-actions { display: flex; gap: 0.5rem; margin-top: 0.7rem; flex-wrap: wrap; align-items: center; }
+  .log { margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid var(--rule-soft); }
+  .log-entry { font-size: 0.8rem; color: var(--ink-2); padding: 0.18rem 0; }
+  .log-entry .tag { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); margin-right: 0.4rem; }
+  .log-entry.ping { color: var(--brand); }
+  .empty { color: var(--muted); font-style: italic; font-size: 0.88rem; }
+  .lookup-box { border: 2px solid var(--ink); border-radius: var(--radius-md); padding: 1.4rem; background: var(--surface); box-shadow: var(--shadow-sm); max-width: 460px; }
+  .lookup-box input { width: 100%; margin-top: 0.4rem; }
+  .lookup-result { margin-top: 1.1rem; }
+  .lookup-result h3 { margin: 0 0 0.3rem; font-family: var(--serif); font-size: 1.2rem; }
+  .not-found { color: var(--hot); font-size: 0.88rem; }
+  .stage { display: grid; grid-template-columns: 1.6rem 1fr; gap: 0.8rem; padding: 0.5rem 0; }
+  .stage-dot { width: 1rem; height: 1rem; border-radius: 999px; margin-top: 0.2rem; }
+  .stage-dot.done { background: var(--good); }
+  .stage-dot.active { background: var(--warn); box-shadow: 0 0 0 4px var(--warn-bg); }
+  .stage-dot.pending { background: var(--rule); }
+  .stage-label { font-weight: 610; font-size: 0.96rem; }
+  .stage-label.pending-text { color: var(--muted); font-weight: 500; }
+  .stage-time { font-size: 0.8rem; color: var(--muted); margin-top: 0.15rem; }
+  .team-note { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+  .limits { display: flex; flex-direction: column; gap: 1.1rem; }
+  .lim { border-left: 2px solid var(--rule); padding-left: 1rem; font-size: 0.92rem; line-height: 1.62; color: var(--ink-2); max-width: 78ch; }
+  .lim b { color: var(--ink); font-weight: 640; }
+</style>
+</head>
+<body>
+<nav class="fx-nav">
+  <div class="fx-nav-row">
+    <a class="fx-brand" href="../../../index.html"><span class="fx-mark">F</span><span class="fx-brand-name">Fixpoint Studio</span></a>
+    <span class="fx-crumb"><a href="../../../index.html">Templates</a> / Appliance repair request &amp; status portal / Sohns Appliance Center example</span>
+  </div>
+</nav>
+<header class="fx-hero">
+  <span class="fx-kicker">Client example, built from public information</span>
+  <h1 class="fx-h1">118 years in business, and the repair process is still "a representative will contact you"</h1>
+  <p class="fx-lede">Sohns Appliance Center (Sohns' Music Shop &amp; Appliance Center, Inc.), founded in 1907 by J.A.A. Sohns and still family-run through Charles E., Jeffrey, and John Sohns, runs its own in-house appliance service department out of its original Walden, NY flagship store and a brand-new second showroom that opened in Poughkeepsie, NY on November 22, 2025. Sohns' own Sales &amp; Service page states "we are one of the only dealers in the area to offer service to our customers, with our own factory trained technicians," then routes every service request through a generic web form (name, address, email, phone, product brand, model, serial number, and problem description) whose only stated next step is "a representative from our service department will contact you." There is no confirmation number, no account login, and no way to check a submitted request's status online anywhere on the site. A real, geographically overlapping peer, P.C. Richard &amp; Son, already publishes a dedicated "Product Repair Status" self-service page. This example shows a small, working self-service status layer scoped to exactly that gap, sitting alongside Sohns' existing Retailer Web Services e-commerce site, covering both the Walden and Poughkeepsie locations.</p>
+</header>
+<main class="fx-main">
+  <div class="fx-notice"><p><strong>Everything below is fictional sample data.</strong> The business facts referenced (the 1907 founding by J.A.A. Sohns and the Charles E. / Jeffrey / John Sohns family succession, the Walden flagship and the November 22, 2025 Poughkeepsie opening, the Sales &amp; Service page's own "one of the only dealers... with our own factory trained technicians" claim and its generic request form as the only current online option with no confirmation number, account login, or status tracking, and P.C. Richard &amp; Son's own published "Product Repair Status" self-service page) reflect what Sohns' own website and this independent public source have published. The appliance categories, customers, requests, and reference numbers below are invented for this demo and are not real Sohns records; no customer, reviewer, or staff member is named anywhere on this page.</p></div>
+
+  <div class="arp-tabs">
+    <button class="arp-tab active" data-view="office" type="button">Team view</button>
+    <button class="arp-tab" data-view="customer" type="button">Customer status check</button>
+  </div>
+
+  <section class="arp-view active" id="view-office">
+    <div class="threshold-row">
+      <label for="threshold-input" style="font-size:0.82rem;font-weight:700;">Flag a request as needing attention after</label>
+      <input type="number" id="threshold-input" min="1" value="3">
+      <span style="font-size:0.82rem;color:var(--ink-2);">days with no stage change</span>
+    </div>
+    <h2 class="fx-h2" style="margin-top:0;font-size:1.1rem;">Open requests by location</h2>
+    <div class="loc-grid" id="loc-grid"></div>
+    <div class="arp-cols">
+      <div>
+        <h2 class="fx-h2" style="margin-top:0;">Log a new request</h2>
+        <form id="add-form" class="form-grid">
+          <div class="field span2"><label for="f-customer">Customer name</label><input type="text" id="f-customer" placeholder="e.g. Sample Customer A"></div>
+          <div class="field"><label for="f-category">Appliance category</label><select id="f-category"></select></div>
+          <div class="field"><label for="f-location">Location</label><select id="f-location"></select></div>
+          <div class="field span2"><label for="f-item">Request details</label><input type="text" id="f-item" placeholder="e.g. what the customer reported, and the appliance"></div>
+          <div class="field span2"><button type="submit" class="fx-btn-ghost">Add to queue</button></div>
+        </form>
+        <p class="team-note">This sits next to the existing Sales &amp; Service request form across both the Walden and Poughkeepsie locations and every appliance category, it does not replace that form.</p>
+      </div>
+      <div>
+        <h2 class="fx-h2" style="margin-top:0;">Shared request queue, flagged first</h2>
+        <div class="cat-filters" id="cat-filters"></div>
+        <div class="loc-filters" id="loc-filters"></div>
+        <div id="queue-root"></div>
+        <div style="margin-top:1.1rem;"><button class="fx-btn-ghost" id="reset-btn">Reset to sample data</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="arp-view" id="view-customer">
+    <h2 class="fx-h2" style="margin-top:0;">Check the status of a request</h2>
+    <div class="lookup-box">
+      <label for="lookup-ref" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);">Reference number</label>
+      <input type="text" id="lookup-ref" placeholder="e.g. SA-1001">
+      <label for="lookup-name" style="font-size:0.78rem;font-weight:700;color:var(--ink-2);margin-top:0.6rem;display:block;">Last name on the request</label>
+      <input type="text" id="lookup-name" placeholder="e.g. Sample">
+      <div style="margin-top:0.8rem;"><button class="fx-btn" id="lookup-btn" type="button">Check status</button></div>
+      <div id="lookup-root"></div>
+    </div>
+    <p style="color:var(--muted);font-size:0.8rem;margin-top:1rem;max-width:60ch;">Try SA-1001 through SA-1006 from the team view's sample queue, with the matching sample last name.</p>
+  </section>
+
+  <section>
+    <h2 class="fx-h2">How this gets built for real</h2>
+    <div class="limits">
+      <div class="lim"><b>The reference number is generated the moment a request comes in.</b> A real build hands it to the customer right away, by phone, text, or email, whichever Sohns' service department already uses when a request is first taken, right alongside the existing request form.</div>
+      <div class="lim"><b>The five stages here (requested, technician visit scheduled, diagnosed on site, parts ordered or repair in progress, repair completed) reflect a typical in-home major-appliance repair flow, not a copy of Sohns' internal process.</b> A real build matches however Sohns' own factory trained technicians actually track a request today.</div>
+      <div class="lim"><b>The appliance categories (refrigeration, laundry, range / oven / cooktop, dishwasher, small appliances) are typical major-appliance categories for this demo, not confirmed as Sohns' own internal categorization.</b> A real build would match however Sohns' own service department actually groups requests.</div>
+      <div class="lim"><b>This is explicitly separate from the existing Sales &amp; Service request form.</b> That form already captures the first contact. This tool covers the remaining gap: giving that same request a reference number and a status a customer can check online instead of waiting for a callback.</div>
+      <div class="lim"><b>The location list (Walden, NY and Poughkeepsie, NY) reflects Sohns' two known locations.</b> A real build would route each request to whichever location or technician actually handles it.</div>
+      <div class="lim"><b>The status update here is a log entry, not a real send.</b> A real build wires this into whatever phone, text, or email channel Sohns already uses to reach customers.</div>
+      <div class="lim"><b>This tracks request status only.</b> It is not a scheduling system, a CRM, or a replacement for the existing request form, only a way for a customer to see where their request stands without calling during business hours.</div>
+      <div class="lim"><b>From the <a href="../../">appliance repair request &amp; status portal</a> template.</b></div>
+    </div>
+  </section>
+</main>
+<footer class="fx-footer"><p class="fx-safety"><strong>Independent work sample. Not affiliated with or endorsed by Sohns Appliance Center / Sohns' Music Shop &amp; Appliance Center, Inc.</strong></p><p>Prepared by Shlok Sarnayak. Fictional request and customer data on this page, not connected to any live system.</p></footer>
+<script>
+(function () {
+  "use strict";
+  var STORE_KEY = "arp_sohnsappliancecenter_v1";
+
+  var LOCATIONS = ["Walden, NY (Flagship)", "Poughkeepsie, NY"];
+  var CATEGORIES = ["Refrigeration", "Laundry", "Range / oven / cooktop", "Dishwasher", "Small appliances"];
+
+  var STAGES = [
+    { key: "requested", label: "Requested" },
+    { key: "scheduled", label: "Technician visit scheduled" },
+    { key: "diagnosed", label: "Diagnosed on site" },
+    { key: "parts_or_repair", label: "Parts ordered / repair in progress" },
+    { key: "completed", label: "Repair completed" }
+  ];
+
+  function escapeHtml(s) { var d = document.createElement("div"); d.textContent = s == null ? "" : s; return d.innerHTML; }
+  function fmtDate(ts) { return new Date(ts).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" }); }
+  function daysFromNow(d) { return Date.now() + d * 86400000; }
+  function daysAgo(ts) { return (Date.now() - ts) / 86400000; }
+  function fmtDuration(days) {
+    if (days < 1) return "under a day";
+    return Math.round(days) + (Math.round(days) === 1 ? " day" : " days");
+  }
+  function pingText(stageLabel) { return "Status update sent to customer: your request is now " + stageLabel + "."; }
+  function lastNameOf(fullName) { var parts = fullName.trim().split(/\s+/); return parts[parts.length - 1]; }
+
+  function defaultData() {
+    return {
+      seq: 1006,
+      requests: [
+        {
+          ref: "SA-1001", category: "Refrigeration", customer: "Sample Customer A", location: "Walden, NY (Flagship)", item: "Refrigerator not cooling, compressor suspected",
+          stageIdx: 0, enteredStageAt: daysFromNow(-4),
+          history: [{ stage: "requested", at: daysFromNow(-4) }],
+          notes: [{ at: daysFromNow(-4), text: pingText("Requested"), ping: true }]
+        },
+        {
+          ref: "SA-1002", category: "Laundry", customer: "Sample Customer B", location: "Poughkeepsie, NY", item: "Washer leaking from the bottom during the spin cycle",
+          stageIdx: 1, enteredStageAt: daysFromNow(-1),
+          history: [{ stage: "requested", at: daysFromNow(-2) }, { stage: "scheduled", at: daysFromNow(-1) }],
+          notes: [{ at: daysFromNow(-2), text: pingText("Requested"), ping: true }, { at: daysFromNow(-1), text: pingText("Technician visit scheduled"), ping: true }]
+        },
+        {
+          ref: "SA-1003", category: "Range / oven / cooktop", customer: "Sample Customer C", location: "Walden, NY (Flagship)", item: "Oven not reaching the set temperature",
+          stageIdx: 2, enteredStageAt: daysFromNow(-6),
+          history: [{ stage: "requested", at: daysFromNow(-9) }, { stage: "scheduled", at: daysFromNow(-7) }, { stage: "diagnosed", at: daysFromNow(-6) }],
+          notes: [{ at: daysFromNow(-7), text: pingText("Technician visit scheduled"), ping: true }, { at: daysFromNow(-6), text: pingText("Diagnosed on site"), ping: true }]
+        },
+        {
+          ref: "SA-1004", category: "Dishwasher", customer: "Sample Customer D", location: "Poughkeepsie, NY", item: "Dishwasher not draining after the cycle finishes",
+          stageIdx: 4, enteredStageAt: daysFromNow(-1),
+          history: [{ stage: "requested", at: daysFromNow(-8) }, { stage: "scheduled", at: daysFromNow(-6) }, { stage: "diagnosed", at: daysFromNow(-5) }, { stage: "parts_or_repair", at: daysFromNow(-3) }, { stage: "completed", at: daysFromNow(-1) }],
+          notes: [{ at: daysFromNow(-1), text: pingText("Repair completed"), ping: true }]
+        },
+        {
+          ref: "SA-1005", category: "Small appliances", customer: "Sample Customer E", location: "Walden, NY (Flagship)", item: "Stand mixer motor not engaging",
+          stageIdx: 0, enteredStageAt: daysFromNow(-5),
+          history: [{ stage: "requested", at: daysFromNow(-5) }],
+          notes: [{ at: daysFromNow(-5), text: pingText("Requested"), ping: true }]
+        },
+        {
+          ref: "SA-1006", category: "Refrigeration", customer: "Sample Customer F", location: "Poughkeepsie, NY", item: "Built-in refrigerator door seal replacement",
+          stageIdx: 3, enteredStageAt: daysFromNow(-2),
+          history: [{ stage: "requested", at: daysFromNow(-8) }, { stage: "scheduled", at: daysFromNow(-6) }, { stage: "diagnosed", at: daysFromNow(-4) }, { stage: "parts_or_repair", at: daysFromNow(-2) }],
+          notes: [{ at: daysFromNow(-2), text: pingText("Parts ordered / repair in progress"), ping: true }]
+        }
+      ]
+    };
+  }
+
+  var data = load();
+  var catFilter = "all";
+  var locFilter = "all";
+  function load() {
+    try { var raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+    return defaultData();
+  }
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (e) {} }
+
+  function getThreshold() {
+    var v = parseInt(document.getElementById("threshold-input").value, 10);
+    return isNaN(v) || v < 1 ? 3 : v;
+  }
+
+  function statusInfo(r, threshold) {
+    if (r.stageIdx >= STAGES.length - 1) return { cls: "done", label: "Complete", flag: null };
+    var stuckDays = daysAgo(r.enteredStageAt);
+    if (stuckDays > threshold) {
+      var reason = "Stalled in \"" + STAGES[r.stageIdx].label + "\", " + fmtDuration(stuckDays) + " with no stage change.";
+      return { cls: "attention", label: "Needs attention", flag: reason };
+    }
+    return { cls: "ontrack", label: "On track", flag: null };
+  }
+
+  function populateCategorySelect() {
+    var sel = document.getElementById("f-category");
+    sel.innerHTML = CATEGORIES.map(function (c) { return '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + "</option>"; }).join("");
+  }
+
+  function populateLocationSelect() {
+    var sel = document.getElementById("f-location");
+    sel.innerHTML = LOCATIONS.map(function (o) { return '<option value="' + escapeHtml(o) + '">' + escapeHtml(o) + "</option>"; }).join("");
+  }
+
+  function renderLocGrid() {
+    var root = document.getElementById("loc-grid");
+    root.innerHTML = LOCATIONS.map(function (o) {
+      var open = data.requests.filter(function (r) { return r.location === o && r.stageIdx < STAGES.length - 1; }).length;
+      return '<div class="loc-tile"><div class="lt-name">' + escapeHtml(o) + '</div><div class="lt-count">' + open + (open === 1 ? " open request" : " open requests") + "</div></div>";
+    }).join("");
+  }
+
+  function renderCatFilters() {
+    var root = document.getElementById("cat-filters");
+    var opts = [{ key: "all", label: "All categories" }].concat(CATEGORIES.map(function (c) { return { key: c, label: c }; }));
+    root.innerHTML = opts.map(function (o) {
+      return '<button type="button" class="cat-filter' + (catFilter === o.key ? " active" : "") + '" data-cat="' + escapeHtml(o.key) + '">' + escapeHtml(o.label) + "</button>";
+    }).join("");
+    root.querySelectorAll(".cat-filter").forEach(function (btn) {
+      btn.addEventListener("click", function () { catFilter = btn.dataset.cat; renderCatFilters(); renderQueue(); });
+    });
+  }
+
+  function renderLocFilters() {
+    var root = document.getElementById("loc-filters");
+    var opts = [{ key: "all", label: "All locations" }].concat(LOCATIONS.map(function (o) { return { key: o, label: o }; }));
+    root.innerHTML = opts.map(function (o) {
+      return '<button type="button" class="loc-filter' + (locFilter === o.key ? " active" : "") + '" data-loc="' + escapeHtml(o.key) + '">' + escapeHtml(o.label) + "</button>";
+    }).join("");
+    root.querySelectorAll(".loc-filter").forEach(function (btn) {
+      btn.addEventListener("click", function () { locFilter = btn.dataset.loc; renderLocFilters(); renderQueue(); });
+    });
+  }
+
+  function renderQueue() {
+    var root = document.getElementById("queue-root");
+    var threshold = getThreshold();
+    var all = data.requests.slice();
+    if (catFilter !== "all") all = all.filter(function (r) { return r.category === catFilter; });
+    if (locFilter !== "all") all = all.filter(function (r) { return r.location === locFilter; });
+    var open = all.filter(function (r) { return r.stageIdx < STAGES.length - 1; });
+    open.sort(function (a, b) {
+      var fa = statusInfo(a, threshold).flag ? 0 : 1;
+      var fb = statusInfo(b, threshold).flag ? 0 : 1;
+      if (fa !== fb) return fa - fb;
+      return daysAgo(b.enteredStageAt) - daysAgo(a.enteredStageAt);
+    });
+    var done = all.filter(function (r) { return r.stageIdx >= STAGES.length - 1; })
+      .slice().sort(function (a, b) { return b.enteredStageAt - a.enteredStageAt; });
+    var html = "";
+    if (!open.length) html += '<p class="empty">Nothing open in this view.</p>';
+    open.forEach(function (r) { html += renderCard(r, threshold); });
+    if (done.length) {
+      html += '<h3 class="fx-h2" style="font-size:1rem;margin-top:1.4rem;">Recently completed</h3>';
+      done.slice(0, 5).forEach(function (r) { html += renderCard(r, threshold); });
+    }
+    root.innerHTML = html;
+    renderLocGrid();
+  }
+
+  function renderCard(r, threshold) {
+    var st = statusInfo(r, threshold);
+    var idx = data.requests.indexOf(r);
+    var stageLabel = STAGES[r.stageIdx].label;
+    var html = '<div class="req-card"><div class="req-head"><div><div class="req-title">' + escapeHtml(r.customer) + " &middot; " + r.ref + '</div><div class="req-meta">' + escapeHtml(r.item) + "</div></div><span>";
+    html += '<span class="badge cat-badge">' + escapeHtml(r.category) + '</span> <span class="badge ' + st.cls + '">' + st.label + "</span></span></div>";
+    html += '<div class="req-summary">Stage: ' + stageLabel + " (" + fmtDuration(daysAgo(r.enteredStageAt)) + " in this stage)</div>";
+    html += '<div class="req-loc">Location: ' + escapeHtml(r.location) + "</div>";
+    if (st.flag) html += '<div class="req-flag">&#9888; ' + escapeHtml(st.flag) + "</div>";
+    if (r.notes.length) {
+      html += '<div class="log">';
+      r.notes.slice().reverse().forEach(function (n) { html += '<div class="log-entry' + (n.ping ? " ping" : "") + '"><span class="tag">' + fmtDate(n.at) + "</span>" + escapeHtml(n.text) + "</div>"; });
+      html += "</div>";
+    }
+    if (r.stageIdx < STAGES.length - 1) {
+      var nextLabel = STAGES[r.stageIdx + 1].label;
+      html += '<div class="req-actions"><button class="fx-btn-ghost" onclick="__arp.advance(' + idx + ')">Advance to ' + escapeHtml(nextLabel) + '</button></div>';
+    }
+    html += "</div>";
+    return html;
+  }
+
+  window.__arp = {
+    advance: function (idx) {
+      var r = data.requests[idx];
+      r.stageIdx += 1;
+      r.enteredStageAt = Date.now();
+      var label = STAGES[r.stageIdx].label;
+      r.history.push({ stage: STAGES[r.stageIdx].key, at: Date.now() });
+      r.notes.push({ at: Date.now(), text: pingText(label), ping: true });
+      save(); renderQueue();
+    }
+  };
+
+  document.getElementById("add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var customer = document.getElementById("f-customer").value.trim();
+    var category = document.getElementById("f-category").value;
+    var location = document.getElementById("f-location").value;
+    var item = document.getElementById("f-item").value.trim();
+    if (!customer || !item) { alert("Fill in the customer name and request details."); return; }
+    data.seq += 1;
+    var ref = "SA-" + data.seq;
+    var now = Date.now();
+    data.requests.push({ ref: ref, category: category, customer: customer, location: location, item: item, stageIdx: 0, enteredStageAt: now, history: [{ stage: "requested", at: now }], notes: [{ at: now, text: pingText("Requested"), ping: true }] });
+    save(); renderQueue();
+    document.getElementById("add-form").reset();
+    populateCategorySelect();
+    populateLocationSelect();
+  });
+
+  document.getElementById("reset-btn").addEventListener("click", function () {
+    if (!confirm("Reset the queue back to the original sample data?")) return;
+    data = defaultData(); save(); renderQueue();
+  });
+
+  document.getElementById("threshold-input").addEventListener("input", renderQueue);
+
+  document.getElementById("lookup-btn").addEventListener("click", function () {
+    var ref = document.getElementById("lookup-ref").value.trim().toUpperCase();
+    var name = document.getElementById("lookup-name").value.trim().toLowerCase();
+    var root = document.getElementById("lookup-root");
+    if (!ref || !name) { root.innerHTML = '<div class="lookup-result"><p class="not-found">Enter both the reference number and the last name on the request.</p></div>'; return; }
+    var r = data.requests.filter(function (x) { return x.ref.toUpperCase() === ref && lastNameOf(x.customer).toLowerCase() === name; })[0];
+    if (!r) { root.innerHTML = '<div class="lookup-result"><p class="not-found">No matching record found. Please contact us directly.</p></div>'; return; }
+    var html = '<div class="lookup-result"><h3>' + escapeHtml(r.category) + ": " + escapeHtml(r.item) + '</h3>';
+    STAGES.forEach(function (s, i) {
+      var cls = i < r.stageIdx ? "done" : (i === r.stageIdx ? "active" : "pending");
+      var histEntry = r.history.filter(function (h) { return h.stage === s.key; })[0];
+      html += '<div class="stage"><div class="stage-dot ' + cls + '"></div><div><div class="stage-label' + (cls === "pending" ? " pending-text" : "") + '">' + s.label + '</div><div class="stage-time">' + (histEntry ? fmtDate(histEntry.at) : (cls === "active" ? "In progress" : "Not started")) + "</div></div></div>";
+    });
+    html += "</div>";
+    root.innerHTML = html;
+  });
+
+  document.querySelectorAll(".arp-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".arp-tab").forEach(function (b) { b.classList.remove("active"); });
+      document.querySelectorAll(".arp-view").forEach(function (v) { v.classList.remove("active"); });
+      btn.classList.add("active");
+      document.getElementById("view-" + btn.dataset.view).classList.add("active");
+    });
+  });
+
+  populateCategorySelect();
+  populateLocationSelect();
+  renderCatFilters();
+  renderLocFilters();
+  renderQueue();
+})();
+</script>
+</body>
+</html>
